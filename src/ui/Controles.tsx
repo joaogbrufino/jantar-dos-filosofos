@@ -22,6 +22,8 @@ interface Props {
   onAlternar: () => void;
   onReiniciar: () => void;
   onVelocidade: (ms: number) => void;
+  /** Dentro do cartão da mesa: sem moldura própria, colado à cena. */
+  embutido?: boolean;
   /** Linha do tempo da simulação pronta. */
   linhaDoTempo?: { total: number; eventos: Evento[]; marcos: number[]; onIrPara: (passo: number) => void };
   /** Só na simulação livre. */
@@ -39,7 +41,7 @@ interface Props {
 export default function Controles(p: Props) {
   const passo = p.linhaDoTempo?.eventos.length ?? 0;
   return (
-    <section className="cartao player" aria-label="Controles de execução">
+    <section className={p.embutido ? 'player player--embutido' : 'cartao player'} aria-label="Controles de execução">
       {p.linhaDoTempo && (
         <div className="linha-tempo">
           <div className="linha-tempo__cabecalho">

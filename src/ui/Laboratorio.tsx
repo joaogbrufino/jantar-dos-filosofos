@@ -1,4 +1,19 @@
-import { ChevronRight, Coffee, History, OctagonX, Scale, Table2, Info, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronRight,
+  CircleX,
+  Coffee,
+  History,
+  Info,
+  OctagonX,
+  Palette,
+  Scale,
+  Sparkles,
+  Table2,
+  Timer,
+  UtensilsCrossed,
+  X,
+} from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   estaBloqueado,
@@ -16,6 +31,7 @@ import { CHAVE_INTRO, gravar, ler } from '../state/armazenamento';
 import { useSimulacao } from '../state/useSimulacao';
 import { expressaoDe } from '../content/bonecos';
 import Avatar from './Avatar';
+import { useTemaCor } from './TemaCor';
 import CartaoCenario from './CartaoCenario';
 import Comparacao from './Comparacao';
 import Controles from './Controles';
@@ -45,6 +61,7 @@ type AbaDetalhe = 'historico' | 'texto' | 'comparar';
 
 export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, onLivre }: Props) {
   const cenario = modo.tipo === 'cenario' ? modo.cenario : null;
+  const { escuro } = useTemaCor();
   const sim = useSimulacao(cenario ? cenario.estrategia : (modo as { estrategia: Estrategia }).estrategia);
   const { rodada, mesaExibida, ultimoEvento, inspecionar, darPasso: darPassoSim, reiniciar: reiniciarSim } = sim;
 
@@ -156,54 +173,56 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
   const dica = ultimoEvento ? dicaAtual(ultimoEvento, mesaExibida) : null;
   const aguardaInspecionado = mesaExibida.filosofos[rodada.inspecionado].aguardando;
 
+  const metricas = [
+    { Icone: UtensilsCrossed, valor: mesaExibida.refeicoesTotais, rotulo: 'refeições' },
+    { Icone: Timer, valor: mesaExibida.passosDesdeRefeicao, rotulo: 'passos sem refeição' },
+    { Icone: CircleX, valor: mesaExibida.falhasDesdeRefeicao, rotulo: 'tentativas falhas' },
+  ];
+
   return (
     <div className="lab">
-      {/* ---------- cabeçalho ---------- */}
+      {/* ---------- cabeçalho: onde estou, o que é, qual estratégia ---------- */}
       <header className="lab__cabecalho">
-        <nav aria-label="Você está em" className="trilha-nav">
-          <button type="button" className="link" onClick={onInicio}>
-            Simulações
-          </button>
-          <ChevronRight size={14} aria-hidden="true" />
-          <span aria-current="page">{cenario ? cenario.titulo : 'Simulação livre'}</span>
-        </nav>
-        <div className="lab__titulo-linha">
-          <div>
-            <h1>{cenario ? cenario.titulo : 'Simulação livre'}</h1>
-            <p className="lab__resumo">
-              {cenario ? cenario.resumo : 'Escolha a estratégia e quem age em cada passo. Tente provocar ou evitar um impasse.'}
-            </p>
-          </div>
-          <div className="lab__estrategia">
-            {cenario ? (
-              <>
-                <span className="etiqueta etiqueta--neutra">Estratégia: {NOMES_ESTRATEGIA[cenario.estrategia].curto}</span>
-                <button type="button" className="link" onClick={() => onLivre(cenario.estrategia)}>
-                  Abrir na simulação livre
+        <div className="lab__titulos">
+          <nav aria-label="Você está em" className="trilha-nav">
+            <button type="button" className="link" onClick={onInicio}>
+              <ArrowLeft size={14} aria-hidden="true" /> Simulações
+            </button>
+            <ChevronRight size={14} aria-hidden="true" />
+            <span aria-current="page">{cenario ? cenario.titulo : 'Simulação livre'}</span>
+          </nav>
+          <h1>{cenario ? cenario.titulo : 'Simulação livre'}</h1>
+          <p className="lab__resumo">
+            {cenario ? cenario.resumo : 'Escolha a estratégia e quem age em cada passo. Tente provocar ou evitar um impasse.'}
+          </p>
+        </div>
+        <div className="lab__estrategia">
+          {cenario ? (
+            <span className="pilula-estrategia" title={NOMES_ESTRATEGIA[cenario.estrategia].completo}>
+              <span>Estratégia</span> {NOMES_ESTRATEGIA[cenario.estrategia].curto}
+            </span>
+          ) : (
+            <div className="segmentado" role="radiogroup" aria-label="Estratégia">
+              {ESTRATEGIAS.map((e) => (
+                <button
+                  key={e}
+                  type="button"
+                  role="radio"
+                  aria-checked={rodada.estrategia === e}
+                  title={NOMES_ESTRATEGIA[e].completo}
+                  className={`segmentado__opcao ${rodada.estrategia === e ? 'segmentado__opcao--ativa' : ''}`}
+                  onClick={() => escolherEstrategia(e)}
+                >
+                  {NOMES_ESTRATEGIA[e].curto}
                 </button>
-              </>
-            ) : (
-              <div className="segmentado segmentado--largo" role="radiogroup" aria-label="Estratégia">
-                {ESTRATEGIAS.map((e) => (
-                  <button
-                    key={e}
-                    type="button"
-                    role="radio"
-                    aria-checked={rodada.estrategia === e}
-                    className={`segmentado__opcao ${rodada.estrategia === e ? 'segmentado__opcao--ativa' : ''}`}
-                    onClick={() => escolherEstrategia(e)}
-                  >
-                    {NOMES_ESTRATEGIA[e].curto}
-                  </button>
-                ))}
-              </div>
-            )}
-            <p className="lab__estrategia-nome">{NOMES_ESTRATEGIA[rodada.estrategia].completo}</p>
-            <p className="selo-simulacao">
-              <Coffee size={14} aria-hidden="true" />
-              <Termo id="simulacao">Simulação passo a passo de um exemplo em Java</Termo>
-            </p>
-          </div>
+              ))}
+            </div>
+          )}
+          {cenario && (
+            <button type="button" className="botao botao--secundario botao--pequeno" onClick={() => onLivre(cenario.estrategia)}>
+              <Sparkles size={14} aria-hidden="true" /> Explorar livremente
+            </button>
+          )}
         </div>
       </header>
 
@@ -211,9 +230,8 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
         <section className="aviso aviso--info intro" aria-label="Regra da mesa">
           <Info size={18} aria-hidden="true" className="intro__icone" />
           <p>
-            <strong>Regra da mesa:</strong> cinco filósofos (P0–P4) e cinco garfos (G0–G4), um entre cada par de vizinhos. Para
-            comer, cada filósofo precisa dos <strong>dois garfos ao seu lado</strong>. Para Pi, o esquerdo é Gi e o direito é
-            G(i+1).
+            <strong>Regra da mesa:</strong> para comer, cada filósofo precisa dos <strong>dois garfos ao seu lado</strong>. Para
+            Pi, o esquerdo é Gi e o direito é G(i+1).
           </p>
           <button
             type="button"
@@ -230,52 +248,40 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
       )}
 
       <div className="lab__grade">
-        {/* ---------- coluna da mesa ---------- */}
-        <div className="lab__coluna">
-          <section className="cartao cartao--mesa" aria-label="Mesa">
-            {visualizando && (
-              <div className="aviso aviso--alerta aviso--linha">
-                <History size={16} aria-hidden="true" />
-                Vendo o passo {rodada.visualizando} de {rodada.mesa.passo}.
-                <button type="button" className="link" onClick={() => sim.visualizar(null)}>
-                  Voltar ao passo atual
+        {/* ---------- palco: mesa + controles + evento atual, sempre juntos ---------- */}
+        <section className="cartao palco" aria-label="Mesa e controles">
+          <div className="palco__barra">
+            <div className="palco__foco">
+              <span className="palco__rotulo">Inspecionando</span>
+              <span className="palco__pessoa">
+                <Avatar filosofo={rodada.inspecionado} expressao={expressaoDe(mesaExibida, rodada.inspecionado)} tamanho={26} />
+                <strong style={{ color: COR_FILOSOFO[rodada.inspecionado] }}>P{rodada.inspecionado}</strong>
+              </span>
+              <span className="palco__divisor" aria-hidden="true" />
+              <span className="palco__rotulo">Último a agir</span>
+              {ultimoAtor === null ? (
+                <span className="palco__vazio">—</span>
+              ) : (
+                <button
+                  type="button"
+                  className="palco__pessoa palco__pessoa--botao"
+                  onClick={() => clicarFilosofo(ultimoAtor)}
+                  title="Inspecionar quem agiu por último"
+                >
+                  <Avatar filosofo={ultimoAtor} expressao={expressaoDe(mesaExibida, ultimoAtor)} tamanho={26} />
+                  <strong style={{ color: COR_FILOSOFO[ultimoAtor] }}>P{ultimoAtor}</strong>
                 </button>
-              </div>
-            )}
-            <div className="foco">
-              <span>
-                Inspecionando
-                <Avatar filosofo={rodada.inspecionado} expressao={expressaoDe(mesaExibida, rodada.inspecionado)} tamanho={30} />
-                <strong className="foco__chip" style={{ background: COR_FILOSOFO[rodada.inspecionado] }}>
-                  P{rodada.inspecionado}
-                </strong>
-              </span>
-              <span>
-                Último a agir
-                {ultimoAtor === null ? (
-                  <span className="foco__vazio">—</span>
-                ) : (
-                  <>
-                  <Avatar filosofo={ultimoAtor} expressao={expressaoDe(mesaExibida, ultimoAtor)} tamanho={30} />
-                  <button
-                    type="button"
-                    className="foco__chip foco__chip--botao"
-                    style={{ background: COR_FILOSOFO[ultimoAtor] }}
-                    onClick={() => clicarFilosofo(ultimoAtor)}
-                    title="Inspecionar quem agiu por último"
-                  >
-                    P{ultimoAtor}
-                  </button>
-                  </>
-                )}
-              </span>
-              <label className="interruptor">
+              )}
+            </div>
+            <div className="palco__ajustes">
+              <label className="interruptor" title="O código e o destaque acompanham quem agiu">
                 <input type="checkbox" checked={seguir} onChange={(e) => setSeguir(e.target.checked)} />
                 <span className="interruptor__trilho" aria-hidden="true" />
                 Seguir quem age
               </label>
-              <label className="foco__tema">
-                Tema
+              <label className="seletor-compacto" title="Cenário da mesa">
+                <Palette size={15} aria-hidden="true" />
+                <span className="visualmente-oculto">Cenário</span>
                 <select
                   value={tema}
                   onChange={(e) => {
@@ -289,6 +295,19 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
                 </select>
               </label>
             </div>
+          </div>
+
+          {visualizando && (
+            <div className="aviso aviso--alerta aviso--linha palco__aviso">
+              <History size={16} aria-hidden="true" />
+              Vendo o passo {rodada.visualizando} de {rodada.mesa.passo}.
+              <button type="button" className="link" onClick={() => sim.visualizar(null)}>
+                Voltar ao passo atual
+              </button>
+            </div>
+          )}
+
+          <div className="palco__cena">
             {webgl ? (
               <Suspense fallback={<div className="mesa3d mesa3d--carregando">Preparando a mesa…</div>}>
                 <Mesa3D
@@ -297,6 +316,7 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
                   ultimoEvento={ultimoEvento}
                   duracao={duracao}
                   tema={tema}
+                  escuro={escuro}
                   onFilosofo={clicarFilosofo}
                   onGarfo={() => {}}
                 />
@@ -307,29 +327,60 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
                 <MesaTexto mesa={mesaExibida} inspecionado={rodada.inspecionado} onFilosofo={clicarFilosofo} />
               </div>
             )}
-            <ul className="legenda-mesa" aria-label="Legenda da mesa">
-              <li>
-                <span className="legenda-mesa__anel" style={{ '--c': '#3b82f6' } as React.CSSProperties} />
-                <span className="legenda-mesa__anel" style={{ '--c': '#f5a524' } as React.CSSProperties} />
-                <span className="legenda-mesa__anel" style={{ '--c': '#22c55e' } as React.CSSProperties} />
-                <strong>anel</strong> = estado (livre, esperando, comendo)
-              </li>
-              <li>
-                <span className="legenda-mesa__garfo" /> <strong>garfo colorido</strong> = em posse de quem tem essa cor
-              </li>
-              <li>
-                <span className="legenda-mesa__tracejado" /> <strong>tracejado</strong> = quer esse garfo
-              </li>
-              <li>
-                <span className="legenda-mesa__balao">!</span> <strong>balão</strong> = bloqueado esperando
-              </li>
-              <li>
-                <span className="legenda-mesa__barra" /> <strong>barra</strong> = saciedade
-              </li>
-            </ul>
-          </section>
+            <details className="legenda-dobra">
+              <summary>
+                <Info size={14} aria-hidden="true" /> Legenda
+              </summary>
+              <ul className="legenda-mesa" aria-label="Legenda da mesa">
+                <li>
+                  <span className="legenda-mesa__anel" style={{ '--c': '#3b82f6' } as React.CSSProperties} />
+                  <span className="legenda-mesa__anel" style={{ '--c': '#f5a524' } as React.CSSProperties} />
+                  <span className="legenda-mesa__anel" style={{ '--c': '#22c55e' } as React.CSSProperties} />
+                  Anel: livre, esperando, comendo
+                </li>
+                <li>
+                  <span className="legenda-mesa__garfo" /> Garfo colorido: está com quem tem essa cor
+                </li>
+                <li>
+                  <span className="legenda-mesa__tracejado" /> Tracejado: quer esse garfo
+                </li>
+                <li>
+                  <span className="legenda-mesa__balao">!</span> Balão: bloqueado esperando
+                </li>
+                <li>
+                  <span className="legenda-mesa__barra" /> Barra: saciedade
+                </li>
+              </ul>
+            </details>
+          </div>
+
+          {/* evento atual: a frase que explica o que acabou de acontecer */}
+          <div className={`evento ${cadeia ? 'evento--impasse' : ''}`} aria-live="polite">
+            {cadeia ? (
+              <>
+                <OctagonX size={18} aria-hidden="true" className="evento__icone" />
+                <p>
+                  <strong>Impasse:</strong> <span className="evento__cadeia">{cadeia.map((p) => `P${p}`).join(' → ')} → P{cadeia[0]}</span>.{' '}
+                  P{rodada.inspecionado} aguarda G{aguardaInspecionado ?? '?'}
+                  {aguardaInspecionado !== null && `, que está com P${mesaExibida.donos[aguardaInspecionado]}`}.{' '}
+                  <button type="button" className="link" onClick={seguirCadeia}>
+                    Seguir a cadeia
+                  </button>
+                </p>
+              </>
+            ) : ultimoEvento ? (
+              <p>
+                <span className="evento__passo">Passo {ultimoEvento.passo}</span>
+                {descreverEvento(ultimoEvento)}
+                {dica && <span className="evento__dica"> {dica}</span>}
+              </p>
+            ) : (
+              <p className="evento__vazio">Mesa pronta: todos pensando e os cinco garfos livres.</p>
+            )}
+          </div>
 
           <Controles
+            embutido
             proximoAtor={proximo}
             podeAvancar={podeAvancar}
             podeVoltar={passoAtual > 0}
@@ -368,57 +419,20 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
                   }
             }
           />
+        </section>
 
-          <section className="cartao ultima-acao" aria-label="Última ação">
-            <h2 className="cartao__subtitulo">Última ação</h2>
-            <div aria-live="polite">
-              {ultimoEvento ? (
-                <p className="ultima-acao__frase">
-                  <span className="etiqueta etiqueta--neutra">Passo {ultimoEvento.passo}</span> {descreverEvento(ultimoEvento)}
-                  {dica && <span className="ultima-acao__dica"> {dica}</span>}
-                </p>
-              ) : (
-                <p className="ultima-acao__frase">Mesa pronta. Todos estão pensando e os cinco garfos estão livres.</p>
-              )}
-            </div>
-            {cadeia && (
-              <div className="impasse" role="alert">
-                <OctagonX size={18} aria-hidden="true" />
-                <div>
-                  <strong>Impasse: espera circular</strong>
-                  <p className="impasse__cadeia">
-                    {cadeia.map((p) => `P${p}`).join(' → ')} → P{cadeia[0]}
-                  </p>
-                  <p>
-                    P{rodada.inspecionado} aguarda G{aguardaInspecionado ?? '?'}
-                    {aguardaInspecionado !== null && `, que está com P${mesaExibida.donos[aguardaInspecionado]}`}.{' '}
-                    <button type="button" className="link" onClick={seguirCadeia}>
-                      Seguir a cadeia
-                    </button>
-                  </p>
-                </div>
-              </div>
-            )}
-            <dl className="metricas">
-              <div>
-                <dt>Refeições</dt>
-                <dd>{mesaExibida.refeicoesTotais}</dd>
-              </div>
-              <div>
-                <dt>Passos sem refeição</dt>
-                <dd>{mesaExibida.passosDesdeRefeicao}</dd>
-              </div>
-              <div>
-                <dt>Tentativas falhas</dt>
-                <dd>{mesaExibida.falhasDesdeRefeicao}</dd>
-              </div>
-            </dl>
-          </section>
-        </div>
-
-        {/* ---------- coluna da narração e do código ---------- */}
-        <div className="lab__coluna">
+        {/* ---------- lateral fixa: narração, indicadores e código ---------- */}
+        <aside className="lab__lateral" aria-label="Narração e código">
           {cenario && <CartaoCenario cenario={cenario} passo={passoAtual} />}
+          <dl className="indicadores" aria-label="Indicadores da rodada">
+            {metricas.map(({ Icone, valor, rotulo }) => (
+              <div key={rotulo}>
+                <Icone size={16} aria-hidden="true" />
+                <dd>{valor}</dd>
+                <dt>{rotulo}</dt>
+              </div>
+            ))}
+          </dl>
           <PainelCodigo
             mesa={mesaExibida}
             inspecionado={rodada.inspecionado}
@@ -427,10 +441,14 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
             onAba={setAba}
             onInspecionar={clicarFilosofo}
           />
-        </div>
+          <p className="selo-simulacao">
+            <Coffee size={14} aria-hidden="true" />
+            <Termo id="simulacao">Simulação passo a passo de um exemplo em Java</Termo>
+          </p>
+        </aside>
       </div>
 
-      {/* ---------- histórico, mesa em texto e comparação ---------- */}
+      {/* ---------- detalhes sob demanda ---------- */}
       <section className="cartao lab__detalhes" aria-label="Detalhes da rodada">
         <div className="abas" role="tablist" aria-label="Detalhes">
           {(
@@ -449,6 +467,7 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
               onClick={() => setAbaDetalhe(id)}
             >
               <Icone size={16} aria-hidden="true" /> {rotulo}
+              {id === 'historico' && rodada.eventos.length > 0 && <span className="aba__contagem">{rodada.eventos.length}</span>}
             </button>
           ))}
         </div>
