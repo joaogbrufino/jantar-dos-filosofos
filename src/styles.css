@@ -4901,3 +4901,129 @@ body {
 .inicio__titulo {
   color: #00346b;
 }
+
+/* Alinhamento da tela inicial: trilhos estáveis e componentes de mesma altura. */
+.inicio .galeria__hero {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 48px);
+  padding: clamp(24px, 4vw, 48px);
+  margin-top: 0;
+}
+.inicio .galeria__intro {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  text-align: left;
+}
+.inicio .galeria__sobretitulo {
+  align-items: flex-start;
+  line-height: 1.5;
+}
+.inicio .galeria__sobretitulo svg {
+  margin-top: 2px;
+}
+.inicio .galeria__acoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+}
+.inicio .galeria__cta {
+  width: 100%;
+  min-height: 48px;
+}
+.inicio .inicio__passos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  border-top-color: rgb(255 255 255 / 28%);
+}
+.inicio .inicio__passos li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+}
+.inicio .inicio__passos li > span:last-child {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 6px;
+  align-items: baseline;
+}
+.inicio .galeria__visual {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 480px;
+  min-width: 0;
+  margin: 0;
+  transform: none;
+  animation: inicio-aparecer 0.6s ease both;
+}
+.inicio .mini-mesa {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1;
+}
+.inicio .mini-mesa__avatar {
+  animation: none;
+  transform: none;
+}
+.inicio .galeria__visual-legenda {
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+.inicio .inicio__simulacoes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+}
+.inicio .inicio__simulacoes > li {
+  display: flex;
+  min-width: 0;
+}
+.inicio .simulacao {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 18px;
+  height: 100%;
+  min-height: 104px;
+}
+.inicio .inicio__conceitos {
+  align-items: stretch;
+}
+.inicio .conceito-chip {
+  height: 100%;
+  min-height: 40px;
+}
+@keyframes inicio-aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (max-width: 1100px) {
+  .inicio .inicio__simulacoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 820px) {
+  .inicio .galeria__hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .inicio .galeria__visual {
+    max-width: 420px;
+  }
+}
+@media (max-width: 600px) {
+  .inicio .galeria__acoes,
+  .inicio .inicio__simulacoes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inicio .simulacao {
+    min-height: 96px;
+  }
+}
