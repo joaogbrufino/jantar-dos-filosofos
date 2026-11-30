@@ -19,8 +19,8 @@ import { expressaoDe, saciedade, VISUAL, type Expressao } from '../content/bonec
 import { ROTULO_ESTADO } from '../content/textos';
 import { COR_FILOSOFO, COR_RESULTADO } from '../ui/cores';
 import { ICONE_ESTADO } from '../ui/icones';
-import { AmbienteSalao, AmbienteTaverna, MesaSalao, Pinos, Plastico, TEMAS, type Tema } from './ambiente';
-import { GEO_CABECA, GEO_PRATO, GEO_TAMPO, GEO_TIGELA, GEO_TRONCO, obterGeometriaGarfo } from './recursos';
+import { AmbienteSalao, MesaSalao, Pinos, Plastico, TEMAS, type Tema } from './ambiente';
+import { GEO_CABECA, GEO_PRATO, GEO_TRONCO, obterGeometriaGarfo } from './recursos';
 
 /*
  * Diorama de brinquedo do Jantar dos Filósofos.
@@ -365,8 +365,8 @@ function Cena({ mesa, inspecionado, ultimoEvento, duracao, tema, onFilosofo, onG
 
   return (
     <group ref={grupo}>
-      {tema === 'taverna' ? <AmbienteTaverna animar={animar} /> : <AmbienteSalao animar={animar} />}
-      {tema === 'salao' ? <MesaSalao animar={animar} /> : <Mesa madeira={paleta.madeira} escura={paleta.madeiraEscura} />}
+      <AmbienteSalao animar={animar} />
+      <MesaSalao animar={animar} />
 
       {Array.from({ length: NUM_FILOSOFOS }, (_, i) => (
         <Filosofo
@@ -378,7 +378,6 @@ function Cena({ mesa, inspecionado, ultimoEvento, duracao, tema, onFilosofo, onG
           inspecionado={inspecionado === i}
           madeira={paleta.madeira}
           escura={paleta.madeiraEscura}
-          tema={tema}
           registro={registro}
           onClick={() => onFilosofo(i)}
         />
@@ -397,42 +396,6 @@ function Cena({ mesa, inspecionado, ultimoEvento, duracao, tema, onFilosofo, onG
       ))}
 
       <LinhasDeDesejo mesa={mesa} registro={registro} animar={animar} />
-    </group>
-  );
-}
-
-/** Mesa: tampo espesso, coluna central e pé com pinos. O centro fica limpo, só com a travessa. */
-function Mesa({ madeira, escura }: { madeira: string; escura: string }) {
-  const pinosPe = useMemo(
-    () => Array.from({ length: 10 }, (_, k) => [Math.cos((k / 10) * Math.PI * 2) * 0.82, 0.12, Math.sin((k / 10) * Math.PI * 2) * 0.82] as [number, number, number]),
-    [],
-  );
-  return (
-    <group>
-      <mesh position={[0, 0.06, 0]}>
-        <cylinderGeometry args={[1.0, 1.05, 0.12, 48]} />
-        <Plastico cor={escura} />
-      </mesh>
-      <Pinos posicoes={pinosPe} cor={escura} />
-      <mesh position={[0, 0.48, 0]}>
-        <cylinderGeometry args={[0.3, 0.38, 0.76, 32]} />
-        <Plastico cor={madeira} />
-      </mesh>
-      <mesh geometry={GEO_TAMPO} position={[0, TOPO, 0]}>
-        <Plastico cor={madeira} rugosidade={0.42} />
-      </mesh>
-      <mesh position={[0, TOPO - 0.12, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[2.9, 0.035, 8, 96]} />
-        <Plastico cor={escura} />
-      </mesh>
-      <group position={[0, TOPO, 0]}>
-        <mesh geometry={GEO_TIGELA}>
-          <Plastico cor="#f6f3ee" rugosidade={0.25} />
-        </mesh>
-        <group position={[0, 0.08, 0]}>
-          <Massa escala={1.6} />
-        </group>
-      </group>
     </group>
   );
 }
@@ -483,12 +446,11 @@ interface PropsFilosofo {
   inspecionado: boolean;
   madeira: string;
   escura: string;
-  tema: Tema;
   registro: MutableRefObject<Registro>;
   onClick: () => void;
 }
 
-function Filosofo({ i, mesa, evento, duracao, inspecionado, madeira, escura, tema, registro, onClick }: PropsFilosofo) {
+function Filosofo({ i, mesa, evento, duracao, inspecionado, madeira, escura, registro, onClick }: PropsFilosofo) {
   const tronco = useRef<THREE.Group>(null);
   const cabeca = useRef<THREE.Group>(null);
   const bracos = [useRef<THREE.Group>(null), useRef<THREE.Group>(null)];
@@ -856,11 +818,9 @@ function Filosofo({ i, mesa, evento, duracao, inspecionado, madeira, escura, tem
         </mesh>
       </group>
 
-      {/* lugar à mesa: na taverna, jogo americano na cor do filósofo; no salão, sousplat
-          dourado, guardanapo na cor do filósofo e taça. Nada avança para a região dos garfos. */}
+      {/* Lugar à mesa: sousplat dourado, guardanapo e taça do Salão clássico. */}
       <group position={pos(anguloFilosofo(i), 2.2, TOPO)} rotation={[0, olhar, 0]}>
-        {tema === 'salao' ? (
-          <>
+        <>
             <mesh position={[0, 0.02, 0]}>
               <cylinderGeometry args={[0.54, 0.54, 0.016, 40]} />
               <Plastico cor="#d4af37" rugosidade={0.25} />
@@ -886,13 +846,8 @@ function Filosofo({ i, mesa, evento, duracao, inspecionado, madeira, escura, tem
                 <Plastico cor="#7a1027" rugosidade={0.2} />
               </mesh>
             </group>
-          </>
-        ) : (
-          <RoundedBox args={[0.98, 0.012, 0.66]} radius={0.005} smoothness={2} position={[0, 0.006, 0]}>
-            <Plastico cor={cores.toalhinha} rugosidade={0.55} />
-          </RoundedBox>
-        )}
-        <mesh geometry={GEO_PRATO} position={[0, tema === 'salao' ? 0.03 : 0.013, 0]}>
+        </>
+        <mesh geometry={GEO_PRATO} position={[0, 0.03, 0]}>
           <Plastico cor="#fbfaf7" rugosidade={0.22} />
         </mesh>
         <group position={[0, 0.03, 0]}>

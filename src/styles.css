@@ -2036,9 +2036,6 @@ main {
 /* =========================================================
    Mesa 3D — cartões de nome, balões, vinheta e legenda
    ========================================================= */
-.mesa3d--taverna {
-  background: #efe4d3;
-}
 .mesa3d--salao {
   background: #e3e9f0;
 }
@@ -2730,7 +2727,6 @@ html {
 :root[data-tema='escuro'] .ligacao--foco {
   stroke: rgb(214 226 243 / 90%);
 }
-:root[data-tema='escuro'] .mesa3d--taverna,
 :root[data-tema='escuro'] .mesa3d--salao {
   background: #0b1626;
 }
@@ -4841,41 +4837,63 @@ body {
   color: #004f9d;
 }
 
-/* início: hero em azul, cartões de simulação com faixa colorida */
-.galeria__hero {
-  background: linear-gradient(135deg, #004f9d 0%, #0a63b8 55%, #1f7fd0 100%);
+/* Hero integrada ao fundo do tema; azul reservado aos destaques e ações. */
+.inicio .galeria__hero {
+  background: transparent;
   border: 0;
-  color: #fff;
+  box-shadow: none;
+  color: var(--tinta);
+}
+.inicio .galeria__hero::before,
+.inicio .galeria__hero::after {
+  display: none;
 }
 .galeria__hero h1,
-.galeria__hero h1 span,
-.galeria__hero .galeria__lead,
 .galeria__hero .galeria__lead strong,
+.galeria__hero .inicio__passos {
+  color: var(--tinta);
+}
+.galeria__hero .galeria__lead {
+  color: var(--tinta-suave);
+}
 .galeria__hero .sobretitulo,
-.galeria__hero .inicio__passos,
 .galeria__hero .inicio__passos small {
-  color: #fff;
+  color: var(--acento);
 }
 .galeria__hero h1 span {
-  color: #ffd166;
+  color: var(--acento);
 }
 .galeria__hero .inicio__passo-icone {
-  background: rgb(255 255 255 / 16%);
-  color: #fff;
+  background: var(--acento-claro);
+  color: var(--acento);
 }
 .galeria__hero .galeria__cta--principal {
-  background: #ffd166;
-  border-color: #ffd166;
-  color: #1b2a40;
+  background: var(--acento-solido);
+  border-color: var(--acento-solido);
+  color: #fff;
+}
+.galeria__hero .galeria__cta--principal:hover {
+  background: var(--acento-solido-forte);
+  border-color: var(--acento-solido-forte);
 }
 .galeria__hero .galeria__cta--secundario {
-  background: transparent;
-  border-color: rgb(255 255 255 / 70%);
-  color: #fff;
+  background: var(--superficie);
+  border-color: var(--linha-forte);
+  color: var(--tinta);
+}
+.galeria__hero .galeria__cta--secundario:hover {
+  background: var(--acento-claro);
+  border-color: var(--acento);
+  color: var(--acento);
+}
+.inicio .galeria__visual {
+  background: var(--superficie);
+  border-color: var(--linha);
+  box-shadow: var(--sombra);
 }
 .galeria__hero .galeria__visual .mini-mesa,
 .galeria__hero .galeria__visual-legenda {
-  background: rgb(255 255 255 / 94%);
+  background: var(--superficie);
   color: var(--tinta);
 }
 .simulacao {
@@ -4937,7 +4955,7 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
-  border-top-color: rgb(255 255 255 / 28%);
+  border-top-color: var(--linha);
 }
 .inicio .inicio__passos li {
   display: grid;

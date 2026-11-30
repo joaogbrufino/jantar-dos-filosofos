@@ -6,7 +6,6 @@ import {
   History,
   Info,
   OctagonX,
-  Palette,
   Scale,
   Sparkles,
   Table2,
@@ -43,9 +42,6 @@ import PainelCodigo, { type Aba } from './PainelCodigo';
 
 const Mesa3D = lazy(() => import('../scene/Mesa3D'));
 
-type Tema = 'taverna' | 'salao';
-const CHAVE_TEMA = 'jdf.tema.v1';
-
 export type ModoLab = { tipo: 'cenario'; cenario: Cenario } | { tipo: 'livre'; estrategia: Estrategia };
 
 interface Props {
@@ -73,7 +69,6 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
   const [semente, setSemente] = useState(novaSemente);
   const [seguir, setSeguir] = useState(true);
   const [introVista, setIntroVista] = useState(() => ler(CHAVE_INTRO, false));
-  const [tema, setTema] = useState<Tema>(() => ler<Tema>(CHAVE_TEMA, 'taverna'));
 
   const passoAtual = rodada.mesa.passo;
   const visualizando = rodada.visualizando !== null;
@@ -276,21 +271,6 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
                 <span className="interruptor__trilho" aria-hidden="true" />
                 Seguir quem age
               </label>
-              <label className="seletor-compacto" title="Cenário da mesa">
-                <Palette size={15} aria-hidden="true" />
-                <span className="visualmente-oculto">Cenário</span>
-                <select
-                  value={tema}
-                  onChange={(e) => {
-                    const t = e.target.value as Tema;
-                    setTema(t);
-                    gravar(CHAVE_TEMA, t);
-                  }}
-                >
-                  <option value="taverna">Taverna</option>
-                  <option value="salao">Salão clássico</option>
-                </select>
-              </label>
             </div>
           </div>
 
@@ -312,7 +292,7 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
                   inspecionado={rodada.inspecionado}
                   ultimoEvento={ultimoEvento}
                   duracao={duracao}
-                  tema={tema}
+                  tema="salao"
                   escuro={escuro}
                   onFilosofo={clicarFilosofo}
                   onGarfo={() => {}}

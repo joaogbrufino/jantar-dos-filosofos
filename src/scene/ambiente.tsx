@@ -2,13 +2,13 @@ import { Environment, Lightformer, RoundedBox } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { GEO_BARRIL, GEO_TAMPO } from './recursos';
+import { GEO_TAMPO } from './recursos';
 
 /*
  * Cenário do diorama: placa de base com pinos de encaixe, piso liso sob a mesa e
  * objetos montados com peças. Os pinos ficam na borda e nos objetos, nunca entre os pratos.
  */
-export type Tema = 'taverna' | 'salao';
+export type Tema = 'salao';
 
 interface Paleta {
   nome: string;
@@ -21,15 +21,6 @@ interface Paleta {
 }
 
 export const TEMAS: Record<Tema, Paleta> = {
-  taverna: {
-    nome: 'Taverna',
-    fundo: '#efe4d3',
-    neblina: [20, 38],
-    placa: '#9c7a52',
-    piso: '#d8c09a',
-    madeira: '#8a4f2a',
-    madeiraEscura: '#5e3519',
-  },
   salao: {
     nome: 'Salão clássico',
     fundo: '#e3e9f0',
@@ -104,72 +95,6 @@ function PlacaBase({ p, soBorda }: { p: Paleta; soBorda?: number }) {
   );
 }
 
-/* ---------- objetos montados ---------- */
-function Barril({ posicao, giro = 0 }: { posicao: [number, number, number]; giro?: number }) {
-  const pinos = useMemo(
-    () =>
-      [0, 1, 2, 3].map((k) => [Math.cos(k * 1.5708 + 0.785) * 0.17, 0.8, Math.sin(k * 1.5708 + 0.785) * 0.17] as [number, number, number]),
-    [],
-  );
-  return (
-    <group position={posicao} rotation={[0, giro, 0]}>
-      <mesh geometry={GEO_BARRIL} castShadow receiveShadow>
-        <Plastico cor="#8b5a2b" />
-      </mesh>
-      {[0.12, 0.68].map((y) => (
-        <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-          <torusGeometry args={[0.415, 0.03, 8, 32]} />
-          <Plastico cor="#4a4440" />
-        </mesh>
-      ))}
-      <Pinos posicoes={pinos} cor="#8b5a2b" />
-    </group>
-  );
-}
-
-function Caixote({ posicao, giro = 0, lado = 0.7 }: { posicao: [number, number, number]; giro?: number; lado?: number }) {
-  const n = lado > 0.6 ? 2 : 1;
-  const pinos = useMemo(() => grade(0, lado, 0, n, n, lado / 2.2), [lado, n]);
-  return (
-    <group position={posicao} rotation={[0, giro, 0]}>
-      <RoundedBox args={[lado, lado, lado]} radius={0.04} smoothness={3} position={[0, lado / 2, 0]} castShadow receiveShadow>
-        <Plastico cor="#b07a43" />
-      </RoundedBox>
-      <Pinos posicoes={pinos} cor="#b07a43" />
-    </group>
-  );
-}
-
-/** Tocha montada: haste de peças, suporte e chama de plástico translúcido. */
-function Tocha({ posicao, fase = 0, animar }: { posicao: [number, number, number]; fase?: number; animar: boolean }) {
-  const chama = useRef<THREE.Mesh>(null);
-  const luz = useRef<THREE.PointLight>(null);
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime + fase;
-    const f = animar ? 1 + Math.sin(t * 9) * 0.06 + Math.sin(t * 23) * 0.04 : 1;
-    if (chama.current) chama.current.scale.set(1, f, 1);
-    if (luz.current) luz.current.intensity = 3 * f;
-  });
-  return (
-    <group position={posicao}>
-      {[0, 1, 2, 3].map((k) => (
-        <RoundedBox key={k} args={[0.16, 0.5, 0.16]} radius={0.02} smoothness={2} position={[0, 0.25 + k * 0.5, 0]} castShadow>
-          <Plastico cor={k % 2 ? '#5b4a3e' : '#6b584a'} />
-        </RoundedBox>
-      ))}
-      <mesh position={[0, 2.06, 0]} castShadow>
-        <cylinderGeometry args={[0.16, 0.1, 0.12, 16]} />
-        <Plastico cor="#3e3a37" />
-      </mesh>
-      <mesh ref={chama} position={[0, 2.3, 0]}>
-        <coneGeometry args={[0.12, 0.36, 12]} />
-        <meshStandardMaterial color="#ff9d2e" emissive="#ff7a00" emissiveIntensity={1.4} transparent opacity={0.85} roughness={0.2} />
-      </mesh>
-      <pointLight ref={luz} position={[0, 2.4, 0]} color="#ffa24a" distance={6} decay={1.5} />
-    </group>
-  );
-}
-
 /* ---------- iluminação ---------- */
 
 /** Luz suave e clara: mapa de ambiente gerado na própria cena (sem baixar arquivos). */
@@ -204,23 +129,6 @@ function Iluminacao({ quente }: { quente: boolean }) {
 }
 
 /* ---------- ambientes ---------- */
-
-export function AmbienteTaverna({ animar }: { animar: boolean }) {
-  const p = TEMAS.taverna;
-  return (
-    <group>
-      <Iluminacao quente />
-      <PlacaBase p={p} />
-      <Barril posicao={[-5.2, 0, -3.6]} />
-      <Barril posicao={[-5.9, 0, -2.6]} giro={0.6} />
-      <Barril posicao={[-4.4, 0, -4.6]} giro={0.2} />
-      <Caixote posicao={[5.3, 0, -3.4]} giro={0.5} />
-      <Caixote posicao={[6.0, 0, -2.4]} giro={-0.2} lado={0.5} />
-      <Tocha posicao={[-3.2, 0, -5.8]} animar={animar} />
-      <Tocha posicao={[3.4, 0, -5.8]} fase={1.7} animar={animar} />
-    </group>
-  );
-}
 
 /* =========================================================
    Salão clássico: piso de mármore, tapete, parede com janelas e lareira,
