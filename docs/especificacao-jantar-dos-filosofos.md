@@ -2,6 +2,8 @@
 
 > Esta revisão parte da especificação original e fixa as decisões que ela deixava em aberto. As mudanças estão resumidas na seção 0. Quando houver conflito, vale este documento.
 
+> **Atualização (30/11/2026):** por decisão do grupo, a trilha de missões com perguntas (seção 3) foi substituída por **simulações prontas** reproduzíveis em sala, com narração por passo. A mesa 3D passou a animar cada ação do motor, e a interface adotou a biblioteca de ícones Lucide e raios de borda padronizados. O README descreve o estado atual.
+
 ## 0. O que mudou em relação à versão anterior
 
 | # | Mudança | Motivo |

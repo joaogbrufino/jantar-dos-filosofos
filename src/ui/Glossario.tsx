@@ -1,3 +1,4 @@
+import { BookOpen, X } from 'lucide-react';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { GLOSSARIO } from '../content/glossario';
 
@@ -47,9 +48,11 @@ function Gaveta({ foco, onFechar }: { foco?: string; onFechar: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <header className="gaveta__topo">
-          <h2 id="titulo-glossario">Glossário</h2>
-          <button ref={fechar} type="button" className="botao-fantasma" onClick={onFechar}>
-            Fechar ✕
+          <h2 id="titulo-glossario" className="cartao__titulo">
+            <BookOpen size={20} aria-hidden="true" /> Glossário
+          </h2>
+          <button ref={fechar} type="button" className="botao botao--icone" aria-label="Fechar glossário" onClick={onFechar}>
+            <X size={18} aria-hidden="true" />
           </button>
         </header>
         <dl className="glossario">

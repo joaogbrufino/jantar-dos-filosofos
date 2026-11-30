@@ -1,3 +1,4 @@
+import { Coffee, Puzzle } from 'lucide-react';
 import { useMemo } from 'react';
 import {
   estadoVisivel,
@@ -10,6 +11,8 @@ import {
 import { blocosDe, JAVA_PROGRAMA_COMPLETO, JAVA_RUN } from '../content/codigo';
 import { ladoDoGarfo } from '../content/textos';
 import Blocos, { Selo, type Marca } from './Blocos';
+import Avatar from './Avatar';
+import { expressaoDe } from '../content/bonecos';
 import { COR_FILOSOFO } from './cores';
 
 export type Aba = 'blocos' | 'java';
@@ -46,7 +49,8 @@ export default function PainelCodigo({ mesa, inspecionado, ultimoEvento, aba, on
   return (
     <section className="cartao painel-codigo" aria-labelledby="titulo-codigo">
       <header className="painel-codigo__topo">
-        <h2 id="titulo-codigo">
+        <h2 id="titulo-codigo" className="cartao__titulo">
+          <Avatar filosofo={i} expressao={expressaoDe(mesa, i)} tamanho={36} />
           Código de <span style={{ color: COR_FILOSOFO[i] }}>P{i}</span>
         </h2>
         <div className="chips" role="group" aria-label="Inspecionar filósofo">
@@ -83,7 +87,8 @@ export default function PainelCodigo({ mesa, inspecionado, ultimoEvento, aba, on
             className={`aba ${aba === a ? 'aba--ativa' : ''}`}
             onClick={() => onAba(a)}
           >
-            {a === 'blocos' ? '🧩 Blocos' : '☕ Java'}
+            {a === 'blocos' ? <Puzzle size={16} aria-hidden="true" /> : <Coffee size={16} aria-hidden="true" />}
+            {a === 'blocos' ? 'Blocos' : 'Java'}
           </button>
         ))}
       </div>

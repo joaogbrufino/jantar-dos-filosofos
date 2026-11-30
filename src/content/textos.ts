@@ -6,13 +6,13 @@ import {
   type Evento,
 } from '../engine';
 
-export const ROTULO_ESTADO: Record<EstadoVisivel, { icone: string; texto: string }> = {
-  pensando: { icone: '💭', texto: 'Pensando' },
-  tentando: { icone: '✋', texto: 'Tentando pegar' },
-  aguardando: { icone: '⏳', texto: 'Aguardando' },
-  falhou: { icone: '↩️', texto: 'Tentativa falhou' },
-  comendo: { icone: '🍝', texto: 'Comendo' },
-  devolvendo: { icone: '📤', texto: 'Devolvendo' },
+export const ROTULO_ESTADO: Record<EstadoVisivel, { texto: string }> = {
+  pensando: { texto: 'Pensando' },
+  tentando: { texto: 'Tentando pegar' },
+  aguardando: { texto: 'Aguardando' },
+  falhou: { texto: 'Tentativa falhou' },
+  comendo: { texto: 'Comendo' },
+  devolvendo: { texto: 'Devolvendo' },
 };
 
 export const ladoDoGarfo = (filosofo: number, garfo: number) =>

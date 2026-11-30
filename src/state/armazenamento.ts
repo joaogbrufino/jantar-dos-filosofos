@@ -16,11 +16,4 @@ export function gravar(chave: string, valor: unknown) {
   }
 }
 
-export interface Progresso {
-  concluidas: string[];
-  /** Etapa em que o aluno parou em cada missão. */
-  etapas: Record<string, number>;
-}
-
-export const CHAVE_PROGRESSO = 'jdf.progresso.v1';
 export const CHAVE_INTRO = 'jdf.introVista.v1';

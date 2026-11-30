@@ -17,6 +17,7 @@ export function estadoInicial(estrategia: Estrategia): EstadoMesa {
       aguardando: null,
       ultimoResultado: null,
       refeicoes: 0,
+      ultimaRefeicao: 0,
     })),
     passo: 0,
     refeicoesTotais: 0,
@@ -126,6 +127,7 @@ export function passo(anterior: EstadoMesa, filosofo: number): { estado: EstadoM
     }
     case 'comer': {
       f.refeicoes += 1;
+      f.ultimaRefeicao = estado.passo;
       estado.refeicoesTotais += 1;
       estado.passosDesdeRefeicao = 0;
       estado.falhasDesdeRefeicao = 0;

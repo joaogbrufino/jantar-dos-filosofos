@@ -31,6 +31,8 @@ export interface EstadoFilosofo {
   aguardando: number | null;
   ultimoResultado: Resultado | null;
   refeicoes: number;
+  /** Passo em que terminou a última refeição (0 = ainda não comeu). */
+  ultimaRefeicao: number;
 }
 
 export interface EstadoMesa {

@@ -9,6 +9,7 @@ import {
   type Estrategia,
   type Evento,
 } from '../src/engine';
+import { CENARIOS } from '../src/content/cenarios';
 
 /** Resumo compacto de um evento para comparar com as sequências da especificação (seção 4.7). */
 const r = (e: Evento) =>
@@ -178,5 +179,26 @@ describe('Regras do motor', () => {
       if (estado.refeicoesTotais > 0) alguma = true;
     }
     expect(alguma).toBe(true);
+  });
+});
+
+describe('Simulações prontas', () => {
+  for (const c of CENARIOS) {
+    it(`${c.id}: roda sem violar invariantes e termina como esperado`, () => {
+      const { estado } = executarComInvariantes(c.estrategia, c.turnos);
+      if (c.desfecho === 'impasse') expect(estado.impasse).not.toBeNull();
+      if (c.desfecho === 'refeicao') expect(estado.refeicoesTotais).toBeGreaterThan(0);
+      if (c.desfecho === 'livelock') expect(estado.refeicoesTotais).toBe(0);
+      for (const p of Object.keys(c.notas).map(Number)) expect(p).toBeLessThanOrEqual(c.turnos.length);
+    });
+  }
+});
+
+describe('Saciedade', () => {
+  it('registra o passo da última refeição de cada filósofo', () => {
+    const { estado } = executarSequencia('ingenua', [0, 0, 0, 0, 0, 1, 1, 1]);
+    expect(estado.filosofos[0].ultimaRefeicao).toBe(3);
+    expect(estado.filosofos[1].ultimaRefeicao).toBe(8);
+    expect(estado.filosofos[2].ultimaRefeicao).toBe(0);
   });
 });

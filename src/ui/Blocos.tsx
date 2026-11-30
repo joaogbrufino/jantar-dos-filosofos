@@ -1,3 +1,4 @@
+import { Check, GitBranch, Lock, Repeat, ShieldCheck, X } from 'lucide-react';
 import type { Bloco } from '../content/codigo';
 
 export type Marca = 'proxima' | 'executou' | 'aguardando' | 'falhou' | 'estado';
@@ -39,7 +40,7 @@ function NoBloco({ b, marcas }: { b: Bloco; marcas: Record<string, Marca> }) {
     case 'laco':
       return (
         <div className="bloco bloco--envolve bloco--controle" role="treeitem">
-          <div className="bloco__cabeca">🔁 {b.rotulo}</div>
+          <div className="bloco__cabeca"><Repeat size={15} aria-hidden="true" /> {b.rotulo}</div>
           <Lista itens={b.filhos} marcas={marcas} />
           <div className="bloco__pe" />
         </div>
@@ -66,16 +67,17 @@ function NoBloco({ b, marcas }: { b: Bloco; marcas: Record<string, Marca> }) {
       return (
         <div className="bloco bloco--envolve bloco--tentar" role="treeitem">
           <div className={`bloco__cabeca ${marca ? `bloco--marcado bloco--m-${marca}` : ''}`} aria-current={marca ? 'step' : undefined}>
-            <span className="bloco__texto">❓ {b.rotulo}</span>
+            <GitBranch size={15} aria-hidden="true" />
+            <span className="bloco__texto">{b.rotulo}</span>
             <code className="bloco__id">{b.id}</code>
             <Selo marca={marca} />
           </div>
           <div className="bloco__ramo bloco__ramo--ok">
-            <div className="bloco__ramo-rotulo">✔ conseguiu</div>
+            <div className="bloco__ramo-rotulo"><Check size={14} aria-hidden="true" /> conseguiu</div>
             <Lista itens={b.sucesso} marcas={marcas} />
           </div>
           <div className="bloco__ramo bloco__ramo--falha">
-            <div className="bloco__ramo-rotulo">✖ falhou</div>
+            <div className="bloco__ramo-rotulo"><X size={14} aria-hidden="true" /> falhou</div>
             <Lista itens={b.falha} marcas={marcas} />
           </div>
         </div>
@@ -84,9 +86,9 @@ function NoBloco({ b, marcas }: { b: Bloco; marcas: Record<string, Marca> }) {
     case 'protegido':
       return (
         <div className="bloco bloco--envolve bloco--protegido" role="treeitem">
-          <div className="bloco__cabeca">🛡️ fazer</div>
+          <div className="bloco__cabeca"><ShieldCheck size={15} aria-hidden="true" /> fazer</div>
           <Lista itens={b.corpo} marcas={marcas} />
-          <div className="bloco__cabeca bloco__cabeca--meio">🔒 sempre, ao sair (finally)</div>
+          <div className="bloco__cabeca bloco__cabeca--meio"><Lock size={15} aria-hidden="true" /> sempre, ao sair (finally)</div>
           <Lista itens={b.sempre} marcas={marcas} />
           <div className="bloco__pe" />
         </div>
