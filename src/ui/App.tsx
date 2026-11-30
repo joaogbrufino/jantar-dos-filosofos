@@ -1,4 +1,4 @@
-import { BookOpen, LayoutGrid, Sparkles, Utensils } from 'lucide-react';
+import { BookOpen, LayoutGrid, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Estrategia } from '../engine';
 import { CENARIOS } from '../content/cenarios';
@@ -6,6 +6,7 @@ import { temWebGL } from '../scene/webgl';
 import Galeria from './Galeria';
 import { ProvedorGlossario, useGlossario } from './Glossario';
 import Laboratorio, { type ModoLab } from './Laboratorio';
+import { AlternadorTema, ProvedorTemaCor, useTemaCor } from './TemaCor';
 
 type Tela = { tipo: 'inicio' } | { tipo: 'lab'; modo: ModoLab; chave: number };
 
@@ -23,9 +24,11 @@ function usePrefereMovimentoReduzido() {
 
 export default function App() {
   return (
-    <ProvedorGlossario>
-      <Aplicacao />
-    </ProvedorGlossario>
+    <ProvedorTemaCor>
+      <ProvedorGlossario>
+        <Aplicacao />
+      </ProvedorGlossario>
+    </ProvedorTemaCor>
   );
 }
 
@@ -34,6 +37,7 @@ function Aplicacao() {
   const [webgl] = useState(temWebGL);
   const reduzirMovimento = usePrefereMovimentoReduzido();
   const abrirGlossario = useGlossario();
+  const { escuro } = useTemaCor();
 
   useEffect(() => {
     // em navegadores recentes scrollTo devolve uma Promise: não pode ser o retorno do efeito
@@ -57,11 +61,19 @@ function Aplicacao() {
         Pular para o conteúdo
       </a>
       <header className="topo">
-        <button type="button" className="marca" onClick={inicio}>
-          <span className="marca__icone" aria-hidden="true">
-            <Utensils size={18} />
+        <button type="button" className="marca" onClick={inicio} aria-label="Mesa dos Filósofos, UniRV: ir para o início">
+          <img
+            className={`marca__logo ${escuro ? 'logo--monocromatica' : ''}`}
+            src={escuro ? '/marca/unirv-horizontal-preto.webp' : '/marca/unirv-horizontal-azul.webp'}
+            alt=""
+            width={59}
+            height={30}
+          />
+          <span className="marca__divisor" aria-hidden="true" />
+          <span className="marca__nome">
+            Mesa dos Filósofos
+            <small>Concorrência passo a passo</small>
           </span>
-          Mesa dos Filósofos
         </button>
         <nav aria-label="Principal" className="topo__nav">
           <button
@@ -84,6 +96,7 @@ function Aplicacao() {
             <BookOpen size={16} aria-hidden="true" /> Glossário
           </button>
         </nav>
+        <AlternadorTema />
       </header>
 
       <main id="conteudo">
@@ -101,9 +114,25 @@ function Aplicacao() {
         )}
       </main>
 
-      <footer className="rodape">
-        Simulação didática: o código Java é exibido, não executado. A ordem dos turnos vem da simulação ou do escalonador didático e
-        não representa o escalonador da JVM.
+      <footer className="rodape-inst">
+        <img
+          className={`rodape-inst__logo ${escuro ? 'logo--monocromatica' : ''}`}
+          src={escuro ? '/marca/unirv-vertical-preto.webp' : '/marca/unirv-vertical-cor.webp'}
+          alt="Universidade de Rio Verde (UniRV)"
+          width={91}
+          height={96}
+          loading="lazy"
+        />
+        <div>
+          <p>
+            <strong>Universidade de Rio Verde (UniRV)</strong> · Projeto acadêmico da disciplina Desenvolvimento de Software para
+            Concorrência.
+          </p>
+          <p>
+            Simulação didática: o código Java é exibido, não executado. A ordem dos turnos vem da simulação ou do escalonador
+            didático e não representa o escalonador da JVM.
+          </p>
+        </div>
       </footer>
     </>
   );

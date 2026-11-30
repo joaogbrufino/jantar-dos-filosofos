@@ -3,9 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="Plataforma didática sobre concorrência: o Jantar dos Filósofos, passo a passo." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍝</text></svg>" />
-    <title>Mesa dos Filósofos</title>
+    <title>Mesa dos Filósofos · UniRV</title>
+    <script>
+      // aplica o tema antes da primeira pintura (evita o "flash" claro no modo escuro)
+      (function () {
+        var p = 'sistema';
+        try {
+          p = JSON.parse(localStorage.getItem('jdf.temaCor.v1')) || 'sistema';
+        } catch (e) {}
+        var escuro = p === 'escuro' || (p === 'sistema' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
