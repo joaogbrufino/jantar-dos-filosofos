@@ -19,7 +19,7 @@ import { expressaoDe, saciedade, VISUAL, type Expressao } from '../content/bonec
 import { ROTULO_ESTADO } from '../content/textos';
 import { COR_FILOSOFO, COR_RESULTADO } from '../ui/cores';
 import { ICONE_ESTADO } from '../ui/icones';
-import { AmbienteSalao, AmbienteTaverna, Pinos, Plastico, TEMAS, type Tema } from './ambiente';
+import { AmbienteSalao, AmbienteTaverna, MesaSalao, Pinos, Plastico, TEMAS, type Tema } from './ambiente';
 import { GEO_CABECA, GEO_PRATO, GEO_TAMPO, GEO_TIGELA, GEO_TRONCO, obterGeometriaGarfo } from './recursos';
 
 /*
@@ -50,6 +50,7 @@ const escurecer = (cor: string, k: number) => '#' + new THREE.Color(cor).multipl
 const ALVO = new THREE.Vector3(0, 0.75, 0.2);
 const DIRECAO_CAMERA = new THREE.Vector3(0, 0.74, 0.67).normalize();
 const FOV = 40;
+const FUNDO_ESCURO = '#0b1626';
 
 /* ---------- disposição ---------- */
 const RAIO_ASSENTO = 3.45;
@@ -66,8 +67,9 @@ function paraMundo(i: number, x: number, y: number, z: number, alvo = new THREE.
 const LADO_X = [-1, 1];
 const POSE_REPOUSO = (i: number, l: number) => paraMundo(i, LADO_X[l] * 0.3, 1.04, -0.66);
 const POSE_SEGURA = (i: number, l: number) => paraMundo(i, LADO_X[l] * 0.38, 1.22, -0.58);
-const POSE_BOCA = (i: number) => paraMundo(i, 0, 1.55, -0.35);
-const POSE_PRATO = (i: number) => paraMundo(i, 0, 1.02, -1.3);
+// Alvo do punho: os dentes do garfo ficam acima da mão, junto à boca.
+const POSE_BOCA = (i: number) => paraMundo(i, 0, 1.16, -0.30);
+const POSE_PRATO = (i: number) => paraMundo(i, 0, 1.04, -1.02);
 
 /** Garfo livre: deitado entre os dois pratos vizinhos. */
 const GARFO_MESA = Array.from({ length: NUM_FILOSOFOS }, (_, g) => v3(pos(anguloGarfo(g), 2.05, TOPO + 0.02)));
@@ -77,8 +79,9 @@ const QUAT_MESA = Array.from({ length: NUM_FILOSOFOS }, (_, g) =>
 
 /* ---------- braço articulado no ombro ---------- */
 const OMBRO = [new THREE.Vector3(-0.31, 0.5, 0), new THREE.Vector3(0.31, 0.5, 0)];
-const PONTO_MAO = new THREE.Vector3(0, -0.3, -0.4);
-const N_BRACO = PONTO_MAO.clone().normalize();
+const EIXO_MEMBRO = new THREE.Vector3(0, 1, 0);
+const COMPRIMENTO_BRACO = 0.44;
+const COMPRIMENTO_ANTEBRACO = 0.46;
 
 /* ---------- rótulos ---------- */
 const CABECA_MUNDO = Array.from({ length: NUM_FILOSOFOS }, (_, i) => paraMundo(i, 0, 1.62, 0));
@@ -110,6 +113,8 @@ interface Props {
   /** Duração das animações em segundos (0 = sem movimento). */
   duracao: number;
   tema: Tema;
+  /** Modo escuro da interface: o fundo do diorama acompanha o azul-marinho da página. */
+  escuro?: boolean;
   onFilosofo: (i: number) => void;
   onGarfo: (g: number) => void;
 }
@@ -127,8 +132,8 @@ export default function Mesa3D(props: Props) {
   return (
     <div className={`mesa3d mesa3d--${props.tema}`}>
       <Canvas shadows camera={{ position: [0, 9, 7], fov: FOV }} dpr={[1, 2]} aria-hidden="true">
-        <color attach="background" args={[tema.fundo]} />
-        <fog attach="fog" args={[tema.fundo, ...tema.neblina]} />
+        <color attach="background" args={[props.escuro ? FUNDO_ESCURO : tema.fundo]} />
+        <fog attach="fog" args={[props.escuro ? FUNDO_ESCURO : tema.fundo, ...tema.neblina]} />
         <Cena {...props} registro={registro} />
         <ContactShadows position={[0, 0.02, 0]} scale={12} blur={2.6} far={2.2} opacity={0.45} resolution={512} />
         <AjusteCamera chave={chaveCamera} />
@@ -360,8 +365,8 @@ function Cena({ mesa, inspecionado, ultimoEvento, duracao, tema, onFilosofo, onG
 
   return (
     <group ref={grupo}>
-      {tema === 'taverna' ? <AmbienteTaverna animar={animar} /> : <AmbienteSalao />}
-      <Mesa madeira={paleta.madeira} escura={paleta.madeiraEscura} />
+      {tema === 'taverna' ? <AmbienteTaverna animar={animar} /> : <AmbienteSalao animar={animar} />}
+      {tema === 'salao' ? <MesaSalao animar={animar} /> : <Mesa madeira={paleta.madeira} escura={paleta.madeiraEscura} />}
 
       {Array.from({ length: NUM_FILOSOFOS }, (_, i) => (
         <Filosofo
@@ -373,6 +378,7 @@ function Cena({ mesa, inspecionado, ultimoEvento, duracao, tema, onFilosofo, onG
           inspecionado={inspecionado === i}
           madeira={paleta.madeira}
           escura={paleta.madeiraEscura}
+          tema={tema}
           registro={registro}
           onClick={() => onFilosofo(i)}
         />
@@ -477,19 +483,22 @@ interface PropsFilosofo {
   inspecionado: boolean;
   madeira: string;
   escura: string;
+  tema: Tema;
   registro: MutableRefObject<Registro>;
   onClick: () => void;
 }
 
-function Filosofo({ i, mesa, evento, duracao, inspecionado, madeira, escura, registro, onClick }: PropsFilosofo) {
+function Filosofo({ i, mesa, evento, duracao, inspecionado, madeira, escura, tema, registro, onClick }: PropsFilosofo) {
   const tronco = useRef<THREE.Group>(null);
   const cabeca = useRef<THREE.Group>(null);
   const bracos = [useRef<THREE.Group>(null), useRef<THREE.Group>(null)];
+  const antebracos = [useRef<THREE.Group>(null), useRef<THREE.Group>(null)];
   const marcadores = [useRef<THREE.Object3D>(null), useRef<THREE.Object3D>(null)];
   const anel = useRef<THREE.Mesh>(null);
   const pulso = useRef<THREE.Mesh>(null);
   const materialPulso = useRef<THREE.MeshBasicMaterial>(null);
   const vapor = useRef<THREE.Group>(null);
+  const porcao = useRef<THREE.Group>(null);
   const anim = useRef<{ inicio: number; resultado: Resultado; garfo?: number } | null>(null);
   const relogio = useThree((s) => s.clock);
 
@@ -499,13 +508,16 @@ function Filosofo({ i, mesa, evento, duracao, inspecionado, madeira, escura, reg
   const expressao = expressaoDe(mesa, i);
   const bloqueado = estaBloqueado(mesa, i);
   const garfoBloqueio = mesa.filosofos[i].aguardando;
-  const comendo = estado === 'comendo';
   const segura = [mesa.donos[esquerdo(i)] === i, mesa.donos[direito(i)] === i];
+  const comendo = segura.every(Boolean) && (estado === 'comendo' || evento?.resultado === 'comeu');
   const corAnel = COR_ANEL[expressao === 'impasse' ? 'impasse' : estado];
   const alertaAnel = estado === 'aguardando' || expressao === 'impasse';
 
   useEffect(() => {
-    if (!evento) return;
+    if (!evento) {
+      anim.current = null;
+      return;
+    }
     anim.current = { inicio: relogio.elapsedTime, resultado: evento.resultado, garfo: evento.garfo };
   }, [evento, relogio]);
 
@@ -525,6 +537,10 @@ function Filosofo({ i, mesa, evento, duracao, inspecionado, madeira, escura, reg
       dir: new THREE.Vector3(),
       q: new THREE.Quaternion(),
       qAlvo: new THREE.Quaternion(),
+      mao: new THREE.Vector3(),
+      cotovelo: new THREE.Vector3(),
+      dobra: new THREE.Vector3(),
+      segmento: new THREE.Vector3(),
     }),
     [],
   );
@@ -582,12 +598,23 @@ function Filosofo({ i, mesa, evento, duracao, inspecionado, madeira, escura, reg
       giroCabeca = sinal(l) * 0.5 * entrada;
     }
 
-    // 4) comendo: as mãos levam os garfos do prato à boca, alternando
+    // 4) refeição em quatro fases, sincronizada com a velocidade do player.
+    let mastigando = false;
+    let ladoComida = 0;
+    let mostrarPorcao = false;
     if (comendo && !parado) {
-      const s = Math.sin(agora * 4);
-      tmp.alvos[0].copy(poses.segura[0]).lerp(poses.boca, Math.max(0, s) * 0.85);
-      tmp.alvos[1].copy(poses.segura[1]).lerp(poses.prato, Math.max(0, -s) * 0.8);
-      inclina = 0.12 + Math.max(0, -s) * 0.08;
+      const ciclo = Math.max(0, agora - (a?.inicio ?? agora)) / Math.max(0.3, duracao * 0.95);
+      const fase = ciclo % 1;
+      ladoComida = Math.floor(ciclo) % 2;
+      const alvo = tmp.alvos[ladoComida];
+      if (fase < 0.25) alvo.copy(poses.segura[ladoComida]).lerp(poses.prato, suave(fase / 0.25));
+      else if (fase < 0.55) alvo.copy(poses.prato).lerp(poses.boca, suave((fase - 0.25) / 0.3));
+      else if (fase < 0.72) alvo.copy(poses.boca);
+      else alvo.copy(poses.boca).lerp(poses.segura[ladoComida], suave((fase - 0.72) / 0.28));
+      mostrarPorcao = fase > 0.25 && fase < 0.62;
+      mastigando = fase >= 0.55 && fase < 0.85;
+      inclina = 0.05 + (fase < 0.25 ? Math.sin(fase / 0.25 * Math.PI) * 0.12 : 0);
+      giroCabeca = LADO_X[ladoComida] * 0.06;
     }
 
     // 5) tronco (gira no quadril) e cabeça (no pescoço), sem nunca virar para a câmera
@@ -602,23 +629,42 @@ function Filosofo({ i, mesa, evento, duracao, inspecionado, madeira, escura, reg
     const cb = cabeca.current;
     if (cb) {
       cb.rotation.y += (giroCabeca + naoCabeca - cb.rotation.y) * k;
-      cb.rotation.x = comendo && !parado ? Math.abs(Math.sin(agora * 4)) * 0.12 : 0;
+      cb.rotation.x = mastigando ? Math.sin(agora * 12) * 0.045 : 0;
     }
 
-    // 6) braços: cada ombro aponta para o alvo da sua mão
+    // 6) IK de dois segmentos: cotovelo dobra para baixo e para fora do corpo.
     if (tr) {
       tr.updateWorldMatrix(true, false);
-      tr.getWorldQuaternion(tmp.q).invert();
       for (const l of [0, 1]) {
         const braco = bracos[l].current;
-        if (!braco) continue;
-        tr.localToWorld(tmp.ombro.copy(OMBRO[l]));
-        tmp.dir.subVectors(tmp.alvos[l], tmp.ombro).applyQuaternion(tmp.q).normalize();
-        tmp.qAlvo.setFromUnitVectors(N_BRACO, tmp.dir);
-        braco.quaternion.slerp(tmp.qAlvo, k);
-        braco.updateWorldMatrix(true, true);
+        const antebraco = antebracos[l].current;
+        const mao = marcadores[l].current;
+        if (!braco || !antebraco || !mao) continue;
+        tmp.mao.copy(tmp.alvos[l]);
+        tr.worldToLocal(tmp.mao);
+        tmp.dir.subVectors(tmp.mao, OMBRO[l]);
+        const distancia = THREE.MathUtils.clamp(tmp.dir.length(), 0.12, COMPRIMENTO_BRACO + COMPRIMENTO_ANTEBRACO - 0.01);
+        tmp.dir.normalize();
+        tmp.mao.copy(OMBRO[l]).addScaledVector(tmp.dir, distancia);
+        const projecao = (distancia * distancia + COMPRIMENTO_BRACO ** 2 - COMPRIMENTO_ANTEBRACO ** 2) / (2 * distancia);
+        const altura = Math.sqrt(Math.max(0, COMPRIMENTO_BRACO ** 2 - projecao ** 2));
+        tmp.dobra.set(LADO_X[l] * 0.5, -1, 0.15);
+        tmp.dobra.addScaledVector(tmp.dir, -tmp.dobra.dot(tmp.dir)).normalize();
+        tmp.cotovelo.copy(OMBRO[l]).addScaledVector(tmp.dir, projecao).addScaledVector(tmp.dobra, altura);
+        braco.position.copy(OMBRO[l]);
+        braco.quaternion.setFromUnitVectors(EIXO_MEMBRO, tmp.segmento.subVectors(tmp.cotovelo, OMBRO[l]).normalize());
+        antebraco.position.copy(tmp.cotovelo);
+        antebraco.quaternion.setFromUnitVectors(EIXO_MEMBRO, tmp.segmento.subVectors(tmp.mao, tmp.cotovelo).normalize());
+        // A mão e a extremidade do antebraço compartilham o mesmo ponto, sem folga.
+        mao.position.copy(tmp.mao);
+        tr.updateWorldMatrix(true, true);
         marcadores[l].current?.getWorldPosition(registro.current.maos[i][l]);
       }
+    }
+    if (porcao.current) {
+      porcao.current.visible = mostrarPorcao;
+      porcao.current.position.copy(registro.current.maos[i][ladoComida]);
+      porcao.current.position.y += 0.43;
     }
 
     // 7) anel de estado pulsa enquanto espera; pulso colorido marca a ação
@@ -706,8 +752,15 @@ function Filosofo({ i, mesa, evento, duracao, inspecionado, madeira, escura, reg
             <RoundedBox args={[0.24, 0.5, 0.2]} radius={0.04} smoothness={3} position={[x, 0.34, -0.3]}>
               <Plastico cor={cores.pernas} />
             </RoundedBox>
+            <mesh position={[x, 0.58, -0.32]}>
+              <sphereGeometry args={[0.105, 12, 10]} />
+              <Plastico cor={clarear(cores.pernas, 0.12)} />
+            </mesh>
             <RoundedBox args={[0.24, 0.09, 0.32]} radius={0.035} smoothness={3} position={[x, 0.045, -0.38]}>
               <Plastico cor="#6f4426" />
+            </RoundedBox>
+            <RoundedBox args={[0.22, 0.045, 0.09]} radius={0.015} smoothness={2} position={[x, 0.1, -0.44]}>
+              <Plastico cor="#b18a58" />
             </RoundedBox>
           </group>
         ))}
@@ -724,36 +777,60 @@ function Filosofo({ i, mesa, evento, duracao, inspecionado, madeira, escura, reg
           </mesh>
 
           {[0, 1].map((l) => (
-            <group key={l} ref={bracos[l]} position={OMBRO[l]}>
-              <mesh>
-                <sphereGeometry args={[0.08, 20, 14]} />
-                <Plastico cor={cores.manga} />
-              </mesh>
-              <RoundedBox args={[0.13, 0.3, 0.15]} radius={0.05} smoothness={3} position={[0, -0.15, 0]}>
-                <Plastico cor={cores.manga} />
-              </RoundedBox>
-              <mesh position={[0, -0.3, 0]}>
-                <sphereGeometry args={[0.068, 16, 12]} />
-                <Plastico cor={cores.manga} />
-              </mesh>
-              <RoundedBox args={[0.11, 0.11, 0.3]} radius={0.045} smoothness={3} position={[0, -0.3, -0.17]}>
-                <Plastico cor={visual.pele} />
-              </RoundedBox>
-              <mesh position={[0, -0.3, -0.33]} rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[0.045, 0.045, 0.05, 14]} />
-                <Plastico cor={visual.peleSombra} />
-              </mesh>
-              {/* mão em pinça: anel aberto, por onde passa o cabo do garfo */}
-              <mesh position={PONTO_MAO} rotation={[Math.PI / 2, 0, l === 0 ? 2.3 : 0.85]}>
-                <torusGeometry args={[0.062, 0.028, 10, 22, Math.PI * 1.55]} />
-                <Plastico cor={visual.pele} />
-              </mesh>
-              <object3D ref={marcadores[l]} position={PONTO_MAO} />
+            <group key={l}>
+              <group ref={bracos[l]} position={OMBRO[l]}>
+                <mesh>
+                  <sphereGeometry args={[0.095, 16, 12]} />
+                  <Plastico cor={cores.manga} />
+                </mesh>
+                <RoundedBox args={[0.15, COMPRIMENTO_BRACO, 0.16]} radius={0.05} smoothness={3} position={[0, COMPRIMENTO_BRACO / 2, 0]}>
+                  <Plastico cor={cores.manga} />
+                </RoundedBox>
+                <mesh position={[0, COMPRIMENTO_BRACO - 0.07, 0]}>
+                  <cylinderGeometry args={[0.087, 0.087, 0.035, 12]} />
+                  <Plastico cor={cores.toalhinha} />
+                </mesh>
+              </group>
+              <group ref={antebracos[l]}>
+                <mesh>
+                  <sphereGeometry args={[0.078, 16, 12]} />
+                  <Plastico cor={visual.peleSombra} />
+                </mesh>
+                <mesh position={[0, COMPRIMENTO_ANTEBRACO / 2, 0]}>
+                  <cylinderGeometry args={[0.052, 0.073, COMPRIMENTO_ANTEBRACO, 12]} />
+                  <Plastico cor={visual.pele} />
+                </mesh>
+                <mesh position={[0, COMPRIMENTO_ANTEBRACO - 0.04, 0]}>
+                  <cylinderGeometry args={[0.06, 0.06, 0.035, 12]} />
+                  <Plastico cor="#d5b568" />
+                </mesh>
+              </group>
+              <group ref={marcadores[l]}>
+                <RoundedBox args={[0.12, 0.13, 0.085]} radius={0.025} smoothness={2}>
+                  <Plastico cor={visual.pele} />
+                </RoundedBox>
+                {[0, 1, 2].map((dedo) => (
+                  <mesh key={dedo} position={[-0.037 + dedo * 0.037, 0.014, -0.045]} rotation={[Math.PI / 2, 0, 0]}>
+                    <capsuleGeometry args={[0.018, 0.045, 3, 8]} />
+                    <Plastico cor={visual.pele} />
+                  </mesh>
+                ))}
+                <mesh position={[LADO_X[l] * 0.07, -0.02, -0.01]} rotation={[0, 0, LADO_X[l] * 0.5]}>
+                  <capsuleGeometry args={[0.025, 0.05, 3, 8]} />
+                  <Plastico cor={visual.peleSombra} />
+                </mesh>
+              </group>
             </group>
           ))}
 
           {/* cabeça presa ao pescoço; gira só com o tronco e com o gesto da animação */}
           <group ref={cabeca} position={[0, 0.85, 0]}>
+            {[-1, 1].map((lado) => (
+              <mesh key={lado} position={[lado * 0.2, -0.01, 0]} scale={[0.55, 1, 0.7]}>
+                <sphereGeometry args={[0.065, 12, 10]} />
+                <Plastico cor={visual.peleSombra} />
+              </mesh>
+            ))}
             <mesh geometry={GEO_CABECA}>
               <Plastico cor={visual.pele} rugosidade={0.32} />
             </mesh>
@@ -761,18 +838,61 @@ function Filosofo({ i, mesa, evento, duracao, inspecionado, madeira, escura, reg
               <cylinderGeometry args={[0.09, 0.09, 0.05, 20]} />
               <Plastico cor={visual.pele} rugosidade={0.32} />
             </mesh>
-            <Rosto i={i} expressao={expressao} parado={duracao === 0} />
+            <Rosto i={i} expressao={comendo ? 'comendo' : expressao} parado={duracao === 0} />
             <Penteado i={i} />
           </group>
         </group>
       </group>
 
-      {/* lugar à mesa: jogo americano na cor do filósofo e prato raso */}
+      {/* Pequena porção acompanha os dentes até a mordida. Não altera o estado do motor. */}
+      <group ref={porcao} visible={false}>
+        <mesh>
+          <torusGeometry args={[0.045, 0.018, 6, 12]} />
+          <Plastico cor="#efc45e" />
+        </mesh>
+        <mesh position={[0.025, 0.02, 0]}>
+          <sphereGeometry args={[0.028, 8, 6]} />
+          <Plastico cor="#c44930" />
+        </mesh>
+      </group>
+
+      {/* lugar à mesa: na taverna, jogo americano na cor do filósofo; no salão, sousplat
+          dourado, guardanapo na cor do filósofo e taça. Nada avança para a região dos garfos. */}
       <group position={pos(anguloFilosofo(i), 2.2, TOPO)} rotation={[0, olhar, 0]}>
-        <RoundedBox args={[0.98, 0.012, 0.66]} radius={0.005} smoothness={2} position={[0, 0.006, 0]}>
-          <Plastico cor={cores.toalhinha} rugosidade={0.55} />
-        </RoundedBox>
-        <mesh geometry={GEO_PRATO} position={[0, 0.013, 0]}>
+        {tema === 'salao' ? (
+          <>
+            <mesh position={[0, 0.02, 0]}>
+              <cylinderGeometry args={[0.54, 0.54, 0.016, 40]} />
+              <Plastico cor="#d4af37" rugosidade={0.25} />
+            </mesh>
+            <RoundedBox args={[0.34, 0.04, 0.16]} radius={0.015} smoothness={2} position={[0, 0.035, 0.6]} rotation={[0, 0, 0]}>
+              <Plastico cor={cor} rugosidade={0.6} />
+            </RoundedBox>
+            <group position={[0.42, 0.012, 0.42]}>
+              <mesh position={[0, 0.02, 0]}>
+                <cylinderGeometry args={[0.07, 0.08, 0.03, 16]} />
+                <meshStandardMaterial color="#e8f3ff" transparent opacity={0.6} roughness={0.05} />
+              </mesh>
+              <mesh position={[0, 0.12, 0]}>
+                <cylinderGeometry args={[0.012, 0.012, 0.18, 8]} />
+                <meshStandardMaterial color="#e8f3ff" transparent opacity={0.6} roughness={0.05} />
+              </mesh>
+              <mesh position={[0, 0.27, 0]}>
+                <cylinderGeometry args={[0.08, 0.05, 0.14, 16, 1, true]} />
+                <meshStandardMaterial color="#e8f3ff" transparent opacity={0.45} roughness={0.05} side={THREE.DoubleSide} />
+              </mesh>
+              <mesh position={[0, 0.24, 0]}>
+                <cylinderGeometry args={[0.065, 0.05, 0.07, 16]} />
+                <Plastico cor="#7a1027" rugosidade={0.2} />
+              </mesh>
+            </group>
+          </>
+        ) : (
+          <RoundedBox args={[0.98, 0.012, 0.66]} radius={0.005} smoothness={2} position={[0, 0.006, 0]}>
+            <Plastico cor={cores.toalhinha} rugosidade={0.55} />
+          </RoundedBox>
+        )}
+        <mesh geometry={GEO_PRATO} position={[0, tema === 'salao' ? 0.03 : 0.013, 0]}>
           <Plastico cor="#fbfaf7" rugosidade={0.22} />
         </mesh>
         <group position={[0, 0.03, 0]}>
@@ -797,6 +917,19 @@ function Tunica({ i, cor }: { i: number; cor: string }) {
   const faixa = i === 3 ? '#f2e6c9' : '#e9c45a';
   return (
     <group>
+      {/* Cinto, fivela e pregas dão volume e separam tórax e quadril. */}
+      <mesh position={[0, 0.045, 0]} scale={[1, 1, 0.55]}>
+        <cylinderGeometry args={[0.285, 0.285, 0.065, 24]} />
+        <Plastico cor={escurecer(cor, 0.4)} />
+      </mesh>
+      <RoundedBox args={[0.09, 0.075, 0.035]} radius={0.012} smoothness={2} position={[0, 0.045, -0.165]}>
+        <Plastico cor={faixa} />
+      </RoundedBox>
+      {[-1, 1].map((lado) => (
+        <RoundedBox key={lado} args={[0.022, 0.37, 0.018]} radius={0.008} smoothness={2} position={[lado * 0.14, 0.3, -0.145]} rotation={[0, 0, lado * 0.1]}>
+          <Plastico cor={clarear(cor, 0.18)} />
+        </RoundedBox>
+      ))}
       <RoundedBox args={[0.09, 0.66, 0.03]} radius={0.012} smoothness={2} position={[0, 0.3, -0.135]} rotation={[0.03, 0, lado * 0.52]}>
         <Plastico cor={faixa} />
       </RoundedBox>
@@ -1104,7 +1237,7 @@ function Garfo({
     >
       <mesh geometry={geometria}>
         <meshStandardMaterial
-          color={livre ? '#c4ccd6' : clarear(COR_FILOSOFO[dono], 0.25)}
+          color={livre ? '#6f7b8c' : clarear(COR_FILOSOFO[dono], 0.25)} // aço médio: contrasta com madeira e com toalha branca
           roughness={0.3}
           metalness={livre ? 0.35 : 0}
           envMapIntensity={1.1}
