@@ -3866,3 +3866,441 @@ html {
     animation: none;
   }
 }
+
+/* =========================================================
+   Código em execução: painel no estilo de um depurador
+   ========================================================= */
+.painel-codigo {
+  --sessao: #64748b;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.3s, border-color 0.3s;
+}
+.painel-codigo--executando {
+  --sessao: #16a34a;
+  border-color: rgb(22 163 74 / 55%);
+  box-shadow: 0 0 0 3px rgb(22 163 74 / 14%), var(--sombra, 0 1px 3px rgb(0 0 0 / 8%));
+}
+.painel-codigo--pausado {
+  --sessao: #d97706;
+}
+.painel-codigo--impasse {
+  --sessao: #dc2626;
+  border-color: rgb(220 38 38 / 55%);
+  box-shadow: 0 0 0 3px rgb(220 38 38 / 14%);
+}
+/* faixa animada no topo enquanto executa */
+.painel-codigo::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--sessao);
+}
+.painel-codigo--executando::before {
+  background: linear-gradient(90deg, #16a34a 0 30%, #86efac 45%, #16a34a 60% 100%);
+  background-size: 200% 100%;
+  animation: depurador-faixa 1.2s linear infinite;
+}
+
+.depurador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 10px;
+  padding: 8px 10px;
+  border-radius: var(--raio-ctrl);
+  background: #0f1b2d;
+  color: #e2ebf7;
+  font-family: var(--fonte-mono, ui-monospace, 'Cascadia Code', Consolas, monospace);
+}
+.depurador__lampada {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--sessao);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sessao) 30%, transparent);
+}
+.painel-codigo--executando .depurador__lampada,
+.painel-codigo--impasse .depurador__lampada {
+  animation: depurador-pisca 1s ease-in-out infinite;
+}
+.depurador__titulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: inherit;
+}
+.depurador__icone {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  border-radius: 4px;
+  background: var(--sessao);
+  color: #fff;
+}
+.depurador__passo {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 10%);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* threads: P0…P4 com o estado no vocabulário do Java */
+.threads {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.thread {
+  --estado: #16a34a;
+  display: grid;
+  gap: 1px;
+  justify-items: center;
+  padding: 5px 2px;
+  border: 1px solid var(--linha);
+  border-top: 3px solid var(--cor);
+  border-radius: var(--raio-ctrl);
+  background: var(--superficie);
+  color: var(--tinta);
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+.thread:hover {
+  background: var(--superficie-2);
+}
+.thread--waiting {
+  --estado: #d97706;
+}
+.thread--deadlock {
+  --estado: #dc2626;
+  background: rgb(220 38 38 / 8%);
+}
+.thread--selecionada {
+  border-color: var(--cor);
+  box-shadow: inset 0 0 0 1px var(--cor);
+  background: color-mix(in srgb, var(--cor) 10%, var(--superficie));
+}
+.thread--ativa {
+  transform: translateY(-2px);
+}
+.thread__nome {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.thread__ponto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--estado);
+}
+.thread--ativa .thread__ponto {
+  animation: depurador-pisca 0.9s ease-in-out infinite;
+}
+.thread__estado {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--estado);
+  letter-spacing: 0.02em;
+}
+
+/* quem está sendo inspecionado */
+.inspecao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.inspecao__texto {
+  display: grid;
+  line-height: 1.25;
+  min-width: 0;
+}
+.inspecao__texto strong {
+  font-size: 0.95rem;
+}
+.inspecao__estado {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #16a34a;
+}
+.inspecao__estado--waiting {
+  color: #d97706;
+}
+.inspecao__estado--deadlock {
+  color: #dc2626;
+}
+.inspecao__agiu {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffcf33;
+  color: #4a3500;
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+  animation: fala-entra 0.35s ease-out both;
+}
+
+/* editor Java escuro, com calha de execução e valores ao lado da linha */
+.java--depurador {
+  --codigo-bg: #0f1b2d;
+  --codigo-tinta: #d5e2f3;
+  background: #0f1b2d;
+  color: #d5e2f3;
+  border: 1px solid #1d2f49;
+}
+.java--depurador .java__linha--comentario {
+  color: #7088a8;
+}
+.java--depurador .java__linha--comentario:first-child {
+  padding-left: 0;
+}
+.java__gutter {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 1.3em;
+  vertical-align: -0.25em;
+  margin-left: 2px;
+}
+.java--depurador .java__num {
+  width: 22px;
+  margin-right: 10px;
+  color: #4d6383;
+}
+.java--depurador .java__linha {
+  position: relative;
+  border-left-width: 3px;
+}
+.java__linha--marcada .java__num {
+  color: #e2ebf7;
+  font-weight: 700;
+}
+.java--depurador .java__linha--proxima {
+  border-left-color: #ffcf33;
+  background: rgb(255 207 51 / 16%);
+}
+.java--depurador .java__linha--proxima .java__gutter {
+  color: #ffcf33;
+}
+.java--depurador .java__linha--aguardando {
+  border-left-color: #f59e0b;
+  background: repeating-linear-gradient(-45deg, rgb(245 158 11 / 20%) 0 8px, rgb(245 158 11 / 10%) 8px 16px);
+}
+.java--depurador .java__linha--aguardando .java__gutter {
+  color: #f59e0b;
+}
+.java--depurador .java__linha--executou {
+  border-left-color: #34d27b;
+  background: rgb(52 210 123 / 14%);
+}
+.java--depurador .java__linha--executou .java__gutter {
+  color: #34d27b;
+}
+.java--depurador .java__linha--falhou {
+  border-left-color: #ef4444;
+  background: rgb(239 68 68 / 18%);
+}
+.java--depurador .java__linha--falhou .java__gutter {
+  color: #ef4444;
+}
+.java--depurador .java__linha--estado {
+  border-left-color: #7088a8;
+  background: rgb(112 136 168 / 12%);
+}
+/* entra com um clarão curto a cada passo */
+.java__linha--marcada {
+  animation: depurador-linha 0.6s ease-out;
+}
+.painel-codigo--executando .java__linha--proxima .java__gutter {
+  animation: depurador-pisca 0.9s ease-in-out infinite;
+}
+.java__dica {
+  margin-left: 14px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 8%);
+  color: #9fb4d1;
+  font-style: italic;
+  font-size: 0.85em;
+}
+.java__linha--aguardando .java__dica {
+  color: #fcd38d;
+}
+.java__linha--executou .java__dica {
+  color: #86efac;
+}
+.java__linha--falhou .java__dica {
+  color: #fca5a5;
+}
+.java__linha--proxima .java__dica {
+  color: #ffe08a;
+}
+
+/* blocos: seta de execução apontando a peça atual */
+.peca--marcada {
+  position: relative;
+}
+.peca--marcada::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  left: -15px;
+  top: 12px;
+  border: 7px solid transparent;
+  border-left: 9px solid var(--brilho);
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 35%));
+}
+.peca--m-estado::before {
+  display: none;
+}
+.painel-codigo--executando .peca--m-proxima .peca__corpo,
+.peca--m-aguardando .peca__corpo {
+  animation: depurador-brilho 1.2s ease-in-out infinite;
+}
+.painel-codigo--executando .peca--m-proxima::before {
+  animation: depurador-seta 0.8s ease-in-out infinite;
+}
+.area-blocos {
+  padding-left: 22px;
+}
+
+/* variáveis da thread */
+.variaveis {
+  margin-top: 12px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-ctrl);
+  overflow: hidden;
+}
+.variaveis__titulo {
+  margin: 0;
+  padding: 5px 10px;
+  background: var(--superficie-2);
+  border-bottom: 1px solid var(--linha);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+.variaveis dl {
+  margin: 0;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.8rem;
+}
+.variaveis__linha {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 8px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--linha);
+}
+.variaveis__linha:last-child {
+  border-bottom: 0;
+}
+.variaveis dt {
+  color: #8a55d0;
+  font-weight: 700;
+}
+.variaveis dd {
+  margin: 0;
+  color: var(--tinta);
+}
+.variaveis__valor--id {
+  font-weight: 800;
+}
+.variaveis__lock {
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 3px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.variaveis__lock--livre {
+  background: #d8f3e5;
+  color: #135c3b;
+}
+.variaveis__lock--meu {
+  background: #dbe8ff;
+  color: #1b4a96;
+}
+.variaveis__lock--ocupado {
+  background: #ffefc7;
+  color: #7a4d00;
+}
+:root[data-tema='escuro'] .variaveis dt {
+  color: #c4a3f5;
+}
+:root[data-tema='escuro'] .variaveis__lock--livre {
+  background: rgb(52 210 123 / 18%);
+  color: #86efac;
+}
+:root[data-tema='escuro'] .variaveis__lock--meu {
+  background: rgb(106 163 255 / 18%);
+  color: #a8c8ff;
+}
+:root[data-tema='escuro'] .variaveis__lock--ocupado {
+  background: rgb(245 158 11 / 18%);
+  color: #fcd38d;
+}
+:root[data-tema='escuro'] .depurador {
+  background: #07111f;
+  border: 1px solid #1d2f49;
+}
+:root[data-tema='escuro'] .java--depurador {
+  background: #07111f;
+}
+
+@keyframes depurador-faixa {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes depurador-pisca {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes depurador-linha {
+  from {
+    filter: brightness(1.8);
+  }
+}
+@keyframes depurador-brilho {
+  50% {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 7px var(--brilho), 0 0 18px var(--brilho);
+  }
+}
+@keyframes depurador-seta {
+  50% {
+    transform: translateX(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .painel-codigo--executando::before,
+  .depurador__lampada,
+  .thread__ponto,
+  .java__linha--marcada,
+  .java__gutter,
+  .peca__corpo,
+  .peca--marcada::before,
+  .inspecao__agiu {
+    animation: none !important;
+  }
+}

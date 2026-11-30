@@ -438,6 +438,7 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
             inspecionado={rodada.inspecionado}
             ultimoEvento={ultimoEvento}
             aba={aba}
+            rodando={rodando}
             onAba={setAba}
             onInspecionar={clicarFilosofo}
           />
