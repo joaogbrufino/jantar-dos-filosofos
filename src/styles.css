@@ -1551,13 +1551,16 @@ main {
    Mesa 3D — cartões de nome, balões, vinheta e legenda
    ========================================================= */
 .mesa3d--taverna {
-  background: #1a120d;
+  background: #efe4d3;
+}
+.mesa3d--salao {
+  background: #e3e9f0;
 }
 .mesa3d__vinheta {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 70% 65% at 50% 50%, transparent 55%, rgb(0 0 0 / 55%) 100%);
+  background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 60%, rgb(40 30 20 / 18%) 100%);
 }
 .cartao-nome {
   display: grid;
@@ -1781,4 +1784,38 @@ main {
   height: 5px;
   border-radius: 3px;
   background: linear-gradient(90deg, #22c55e 65%, rgb(127 127 127 / 30%) 65%);
+}
+
+/* Diorama: linhas de ligação cartão → cabeça e marcas de posse */
+.mesa3d__ligacoes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.ligacao {
+  stroke: rgb(30 27 24 / 55%);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.ligacao--foco {
+  stroke: rgb(30 27 24 / 90%);
+  stroke-width: 2;
+}
+.cartao-nome__cor {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  align-self: center;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 40%);
+}
+.cartao-nome__id {
+  color: #c9d1dc;
+}
+.rotulo-garfo--posse {
+  background: var(--dono);
+  border-color: rgb(255 255 255 / 70%);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 45%);
 }

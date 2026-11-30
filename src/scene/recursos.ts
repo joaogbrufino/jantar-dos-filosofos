@@ -1,100 +1,127 @@
 import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
-import { EXPRESSOES, urlBoneco, type Expressao } from '../content/bonecos';
-import { COR_FILOSOFO } from '../ui/cores';
 
-/* ---------- Rostos: SVG → textura, com cache (carregados uma vez) ---------- */
-const carregador = new THREE.TextureLoader();
-const cacheRostos = new Map<string, THREE.Texture>();
+/*
+ * Peças do diorama de brinquedo. Tudo é geometria procedural: nenhum arquivo externo,
+ * nenhuma imagem aplicada em plano. As medidas estão em unidades da cena (mesa com raio 2,9).
+ */
+const perfil = (pts: [number, number][]) => pts.map(([x, y]) => new THREE.Vector2(x, y));
 
-export function texturaRosto(i: number, e: Expressao): THREE.Texture {
-  const chave = `${i}-${e}`;
-  let t = cacheRostos.get(chave);
-  if (!t) {
-    t = carregador.load(urlBoneco(i, e, COR_FILOSOFO[i], { tamanho: 256 }));
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 4;
-    cacheRostos.set(chave, t);
-  }
-  return t;
-}
-
-/** Pré-carrega todas as expressões para trocar de rosto sem piscar. */
-export function precarregarRostos() {
-  for (let i = 0; i < COR_FILOSOFO.length; i++) for (const e of EXPRESSOES) texturaRosto(i, e);
-}
-
-/* ---------- Garfo: silhueta SVG extrudada em 3D ---------- */
+/* ---------- Garfo: silhueta SVG extrudada (cabo + 4 dentes) ---------- */
 const SVG_GARFO = `<svg xmlns="http://www.w3.org/2000/svg"><path d="
   M48 -4 Q53 0 48 4 L2 3 L-12 8 L-50 8 L-50 5.2 L-24 5.2 L-24 3.6 L-50 3.6 L-50 0.8 L-24 0.8
   L-24 -0.8 L-50 -0.8 L-50 -3.6 L-24 -3.6 L-24 -5.2 L-50 -5.2 L-50 -8 L-12 -8 L2 -3 Z"/></svg>`;
 
 let geometriaGarfo: THREE.BufferGeometry | null = null;
 
-/** Garfo com 4 dentes, eixo longo em x, dentes apontando para -x, deitado no plano xz. */
+/** Garfo deitado no plano xz: eixo longo em x, dentes apontando para -x. */
 export function obterGeometriaGarfo(): THREE.BufferGeometry {
   if (geometriaGarfo) return geometriaGarfo;
   const dados = new SVGLoader().parse(SVG_GARFO);
   const formas = dados.paths.flatMap((p) => p.toShapes());
   const g = new THREE.ExtrudeGeometry(formas, {
-    depth: 2.4,
+    depth: 3,
     bevelEnabled: true,
-    bevelThickness: 0.7,
-    bevelSize: 0.5,
-    bevelSegments: 2,
-    curveSegments: 6,
+    bevelThickness: 1.2,
+    bevelSize: 0.9,
+    bevelSegments: 3,
+    curveSegments: 8,
   });
   g.center();
-  g.scale(0.0125, 0.0125, 0.0125);
+  g.scale(0.0068, 0.0068, 0.0068);
   g.rotateX(-Math.PI / 2);
   g.computeVertexNormals();
   geometriaGarfo = g;
   return g;
 }
 
-/* ---------- Perfis de revolução (torno) ---------- */
-const perfil = (pts: [number, number][]) => pts.map(([x, y]) => new THREE.Vector2(x, y));
+/* ---------- Tronco trapezoidal com bordas arredondadas ---------- */
+function criarTronco(): THREE.BufferGeometry {
+  const forma = new THREE.Shape();
+  forma.moveTo(-0.26, 0);
+  forma.lineTo(0.26, 0);
+  forma.lineTo(0.2, 0.56);
+  forma.lineTo(-0.2, 0.56);
+  forma.closePath();
+  const g = new THREE.ExtrudeGeometry(forma, {
+    depth: 0.2,
+    bevelEnabled: true,
+    bevelThickness: 0.04,
+    bevelSize: 0.035,
+    bevelSegments: 4,
+  });
+  g.translate(0, 0.035, -0.1);
+  g.computeVertexNormals();
+  return g;
+}
+export const GEO_TRONCO = criarTronco();
 
-/** Túnica de um filósofo sentado: barra larga no chão, cintura, ombros e gola. */
-export const GEO_TUNICA = new THREE.LatheGeometry(
+/** Cabeça: cilindro com topo e base arredondados (raio 0,2; altura 0,36). */
+export const GEO_CABECA = new THREE.LatheGeometry(
   perfil([
-    [0.001, 0.05],
-    [0.52, 0.05],
-    [0.5, 0.25],
-    [0.44, 0.6],
-    [0.34, 0.95],
-    [0.38, 1.18],
-    [0.42, 1.32],
-    [0.36, 1.44],
-    [0.17, 1.54],
-    [0.001, 1.56],
+    [0.001, -0.18],
+    [0.15, -0.18],
+    [0.185, -0.17],
+    [0.2, -0.14],
+    [0.2, 0.14],
+    [0.185, 0.17],
+    [0.15, 0.18],
+    [0.001, 0.18],
   ]),
-  32,
+  40,
+);
+
+/** Tampo da mesa: disco espesso com borda arredondada. */
+export const GEO_TAMPO = new THREE.LatheGeometry(
+  perfil([
+    [0.001, -0.22],
+    [2.78, -0.22],
+    [2.86, -0.19],
+    [2.9, -0.13],
+    [2.9, -0.06],
+    [2.86, -0.015],
+    [2.8, 0],
+    [0.001, 0],
+  ]),
+  96,
 );
 
 export const GEO_PRATO = new THREE.LatheGeometry(
   perfil([
     [0.001, 0],
     [0.3, 0],
-    [0.34, 0.015],
-    [0.44, 0.055],
-    [0.47, 0.07],
-    [0.45, 0.072],
-    [0.33, 0.03],
-    [0.001, 0.028],
+    [0.34, 0.012],
+    [0.44, 0.04],
+    [0.47, 0.05],
+    [0.45, 0.052],
+    [0.33, 0.024],
+    [0.001, 0.022],
   ]),
-  40,
+  48,
 );
 
 export const GEO_TIGELA = new THREE.LatheGeometry(
   perfil([
     [0.001, 0],
-    [0.26, 0],
-    [0.46, 0.12],
-    [0.58, 0.3],
-    [0.55, 0.31],
-    [0.43, 0.15],
-    [0.001, 0.08],
+    [0.22, 0],
+    [0.38, 0.1],
+    [0.48, 0.25],
+    [0.45, 0.26],
+    [0.36, 0.13],
+    [0.001, 0.07],
   ]),
   48,
+);
+
+export const GEO_BARRIL = new THREE.LatheGeometry(
+  perfil([
+    [0.001, 0],
+    [0.36, 0],
+    [0.42, 0.18],
+    [0.44, 0.4],
+    [0.42, 0.62],
+    [0.36, 0.8],
+    [0.001, 0.8],
+  ]),
+  32,
 );
