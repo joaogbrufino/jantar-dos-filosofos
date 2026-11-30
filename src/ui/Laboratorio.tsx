@@ -423,7 +423,7 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
 
         {/* ---------- lateral fixa: narração, indicadores e código ---------- */}
         <aside className="lab__lateral" aria-label="Narração e código">
-          {cenario && <CartaoCenario cenario={cenario} passo={passoAtual} />}
+          {cenario && <CartaoCenario cenario={cenario} mesa={mesaExibida} evento={ultimoEvento} />}
           <dl className="indicadores" aria-label="Indicadores da rodada">
             {metricas.map(({ Icone, valor, rotulo }) => (
               <div key={rotulo}>

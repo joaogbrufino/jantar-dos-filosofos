@@ -1,6 +1,8 @@
 import { ChevronDown, Eye, Flag, Lightbulb } from 'lucide-react';
 import { useState } from 'react';
 import type { Cenario } from '../content/cenarios';
+import { falaDoPasso } from '../content/narracao';
+import type { EstadoMesa, Evento } from '../engine';
 
 /**
  * Imagem do narrador: o instrutor (public/narrador.webp), recortado em meio corpo e
@@ -28,21 +30,14 @@ function Narrador({ falando }: { falando: boolean }) {
  * Narração no formato de instruções: o narrador "fala" num balão a nota do passo atual.
  * "O que observar" fica recolhível para não competir com a cena.
  */
-export default function CartaoCenario({ cenario, passo }: { cenario: Cenario; passo: number }) {
+export default function CartaoCenario({ cenario, mesa, evento }: { cenario: Cenario; mesa: EstadoMesa; evento: Evento | null }) {
   const total = cenario.turnos.length;
-  const terminou = passo >= total;
-  const marcos = Object.keys(cenario.notas)
-    .map(Number)
-    .sort((a, b) => a - b);
-  const vistos = marcos.filter((p) => p <= passo);
-  const notaAtual = vistos.length ? vistos[vistos.length - 1] : null;
-  const agora = notaAtual !== null && notaAtual === passo;
-
-  const fala = terminou
-    ? cenario.conclusao
-    : notaAtual === null
-      ? 'Olá! Pressione Reproduzir ou avance um passo de cada vez. Eu explico cada momento importante.'
-      : cenario.notas[notaAtual];
+  const passo = mesa.passo;
+  const fala = falaDoPasso(cenario, mesa, evento);
+  const terminou = fala.conclusao !== null;
+  const marcos = Object.keys(cenario.notas).map(Number);
+  const vistos = marcos.filter((p) => p <= passo).length;
+  const destaque = fala.chave || terminou;
 
   return (
     <section className="cartao narracao" aria-labelledby="titulo-narracao">
@@ -55,22 +50,31 @@ export default function CartaoCenario({ cenario, passo }: { cenario: Cenario; pa
 
       <div className={`fala ${terminou ? 'fala--conclusao' : ''}`}>
         <div className="fala__autor">
-          <Narrador key={`${terminou}-${notaAtual}`} falando={agora || terminou} />
-          <span className="fala__dica" title={`Nota ${vistos.length} de ${marcos.length}`}>
+          {/* key: o instrutor reage a cada passo; pula mais forte nos momentos-chave */}
+          <Narrador key={passo} falando={destaque} />
+          <span className="fala__dica" title={`Momentos-chave vistos: ${vistos} de ${marcos.length}`}>
             {terminou ? <Flag size={13} aria-hidden="true" /> : <Lightbulb size={13} aria-hidden="true" />}
-            {terminou ? '' : vistos.length}
+            {terminou ? '' : vistos}
           </span>
         </div>
-        {/* key: o balão "salta" quando chega uma nota nova */}
-        <div key={`${terminou}-${notaAtual}`} className={`fala__balao ${agora || terminou ? 'fala__balao--nova' : ''}`} aria-live="polite">
-          {terminou ? (
-            <p>
-              <strong>Conclusão.</strong> {fala}
-            </p>
-          ) : (
-            <p>
-              {notaAtual !== null && <span className="narracao__passo">Passo {notaAtual}</span>}
-              {fala}
+        {/* key: o balão troca junto com o passo exibido */}
+        <div
+          key={passo}
+          className={`fala__balao ${destaque ? 'fala__balao--nova' : ''} ${fala.chave ? 'fala__balao--chave' : ''}`}
+          aria-live="polite"
+        >
+          <p>
+            {fala.passo > 0 && (
+              <span className="narracao__passo">
+                Passo {fala.passo}
+                {fala.chave && ' · momento-chave'}
+              </span>
+            )}
+            {fala.texto}
+          </p>
+          {terminou && (
+            <p className="fala__conclusao">
+              <strong>Conclusão.</strong> {fala.conclusao}
             </p>
           )}
         </div>

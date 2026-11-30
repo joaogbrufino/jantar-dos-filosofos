@@ -4304,3 +4304,26 @@ html {
     animation: none !important;
   }
 }
+
+/* narração sincronizada: toda troca de passo troca a fala */
+.fala__balao {
+  animation: fala-troca 0.25s ease-out both;
+}
+.fala__balao--chave {
+  box-shadow: inset 4px 0 0 #ffcf33, 0 4px 14px rgb(16 24 40 / 18%);
+}
+.fala__conclusao {
+  margin-top: 10px !important;
+  padding-top: 10px;
+  border-top: 1px solid rgb(255 255 255 / 25%);
+}
+@keyframes fala-troca {
+  from {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fala__balao {
+    animation: none;
+  }
+}
