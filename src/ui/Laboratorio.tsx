@@ -191,17 +191,14 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
             <ChevronRight size={14} aria-hidden="true" />
             <span aria-current="page">{cenario ? cenario.titulo : 'Simulação livre'}</span>
           </nav>
-          <h1>{cenario ? cenario.titulo : 'Simulação livre'}</h1>
-          <p className="lab__resumo">
-            {cenario ? cenario.resumo : 'Escolha a estratégia e quem age em cada passo. Tente provocar ou evitar um impasse.'}
-          </p>
+          {/* simulações prontas: o caminho acima já mostra o nome; o título fica só para leitores de tela */}
+          <h1 className={cenario ? 'visualmente-oculto' : undefined}>{cenario ? cenario.titulo : 'Simulação livre'}</h1>
+          {!cenario && (
+            <p className="lab__resumo">Escolha a estratégia e quem age em cada passo. Tente provocar ou evitar um impasse.</p>
+          )}
         </div>
         <div className="lab__estrategia">
-          {cenario ? (
-            <span className="pilula-estrategia" title={NOMES_ESTRATEGIA[cenario.estrategia].completo}>
-              <span>Estratégia</span> {NOMES_ESTRATEGIA[cenario.estrategia].curto}
-            </span>
-          ) : (
+          {!cenario && (
             <div className="segmentado" role="radiogroup" aria-label="Estratégia">
               {ESTRATEGIAS.map((e) => (
                 <button
@@ -255,7 +252,7 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
               <span className="palco__rotulo">Inspecionando</span>
               <span className="palco__pessoa">
                 <Avatar filosofo={rodada.inspecionado} expressao={expressaoDe(mesaExibida, rodada.inspecionado)} tamanho={26} />
-                <strong style={{ color: COR_FILOSOFO[rodada.inspecionado] }}>P{rodada.inspecionado}</strong>
+                <strong className="cor-filosofo" style={{ '--cor': COR_FILOSOFO[rodada.inspecionado] } as React.CSSProperties}>P{rodada.inspecionado}</strong>
               </span>
               <span className="palco__divisor" aria-hidden="true" />
               <span className="palco__rotulo">Último a agir</span>
@@ -269,7 +266,7 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
                   title="Inspecionar quem agiu por último"
                 >
                   <Avatar filosofo={ultimoAtor} expressao={expressaoDe(mesaExibida, ultimoAtor)} tamanho={26} />
-                  <strong style={{ color: COR_FILOSOFO[ultimoAtor] }}>P{ultimoAtor}</strong>
+                  <strong className="cor-filosofo" style={{ '--cor': COR_FILOSOFO[ultimoAtor] } as React.CSSProperties}>P{ultimoAtor}</strong>
                 </button>
               )}
             </div>

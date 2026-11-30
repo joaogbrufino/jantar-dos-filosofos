@@ -15,7 +15,8 @@
         try {
           p = JSON.parse(localStorage.getItem('jdf.temaCor.v1')) || 'sistema';
         } catch (e) {}
-        var escuro = p === 'escuro' || (p === 'sistema' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+        var escuro = false; // somente tema claro
+        void p;
         document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro';
       })();
     </script>

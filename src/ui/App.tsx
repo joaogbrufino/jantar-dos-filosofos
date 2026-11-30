@@ -6,7 +6,8 @@ import { temWebGL } from '../scene/webgl';
 import Galeria from './Galeria';
 import { ProvedorGlossario, useGlossario } from './Glossario';
 import Laboratorio, { type ModoLab } from './Laboratorio';
-import { AlternadorTema, ProvedorTemaCor, useTemaCor } from './TemaCor';
+import { ProvedorTemaCor } from './TemaCor';
+import Tour, { TOUR_INICIO, TOUR_LAB } from './Tour';
 
 type Tela = { tipo: 'inicio' } | { tipo: 'lab'; modo: ModoLab; chave: number };
 
@@ -37,7 +38,6 @@ function Aplicacao() {
   const [webgl] = useState(temWebGL);
   const reduzirMovimento = usePrefereMovimentoReduzido();
   const abrirGlossario = useGlossario();
-  const { escuro } = useTemaCor();
 
   useEffect(() => {
     // em navegadores recentes scrollTo devolve uma Promise: não pode ser o retorno do efeito
@@ -63,8 +63,8 @@ function Aplicacao() {
       <header className="topo">
         <button type="button" className="marca" onClick={inicio} aria-label="Mesa dos Filósofos, UniRV: ir para o início">
           <img
-            className={`marca__logo ${escuro ? 'logo--monocromatica' : ''}`}
-            src={escuro ? '/marca/unirv-horizontal-preto.webp' : '/marca/unirv-horizontal-azul.webp'}
+            className="marca__logo logo--branca"
+            src="/marca/unirv-horizontal-preto.webp"
             alt=""
             width={59}
             height={30}
@@ -96,7 +96,9 @@ function Aplicacao() {
             <BookOpen size={16} aria-hidden="true" /> Glossário
           </button>
         </nav>
-        <AlternadorTema />
+        <div className="topo__direita">
+          <Tour passos={tela.tipo === 'inicio' ? TOUR_INICIO : TOUR_LAB} reduzirMovimento={reduzirMovimento} />
+        </div>
       </header>
 
       <main id="conteudo">
@@ -116,8 +118,8 @@ function Aplicacao() {
 
       <footer className="rodape-inst">
         <img
-          className={`rodape-inst__logo ${escuro ? 'logo--monocromatica' : ''}`}
-          src={escuro ? '/marca/unirv-vertical-preto.webp' : '/marca/unirv-vertical-cor.webp'}
+          className="rodape-inst__logo logo--branca"
+          src="/marca/unirv-vertical-preto.webp"
           alt="Universidade de Rio Verde (UniRV)"
           width={91}
           height={96}
@@ -127,10 +129,6 @@ function Aplicacao() {
           <p>
             <strong>Universidade de Rio Verde (UniRV)</strong> · Projeto acadêmico da disciplina Desenvolvimento de Software para
             Concorrência.
-          </p>
-          <p>
-            Simulação didática: o código Java é exibido, não executado. A ordem dos turnos vem da simulação ou do escalonador
-            didático e não representa o escalonador da JVM.
           </p>
         </div>
       </footer>

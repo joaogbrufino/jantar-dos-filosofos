@@ -4327,3 +4327,577 @@ html {
     animation: none;
   }
 }
+
+/* =========================================================
+   Tour guiado: destaca uma seção por vez com um balão explicativo
+   ========================================================= */
+.tour-botao {
+  position: relative;
+  border: 1px solid var(--linha);
+}
+/* ponto pulsante até a primeira apresentação */
+.tour-botao--novo::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffcf33;
+  box-shadow: 0 0 0 0 rgb(255 207 51 / 70%);
+  animation: tour-chamada 1.6s ease-out infinite;
+}
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+.tour__bloqueio {
+  position: absolute;
+  inset: 0;
+}
+.tour__destaque {
+  position: fixed;
+  border-radius: 12px;
+  /* a sombra gigante escurece tudo menos o recorte */
+  box-shadow: 0 0 0 4px #ffcf33, 0 0 0 9999px rgb(8 15 28 / 62%);
+  pointer-events: none;
+  transition: top 0.2s ease, left 0.2s ease, width 0.2s ease, height 0.2s ease;
+}
+.tour__balao {
+  position: fixed;
+  padding: 14px 16px 12px;
+  border-radius: 12px;
+  background: var(--superficie);
+  color: var(--tinta);
+  border: 1px solid var(--linha);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 30%);
+  outline: none;
+  animation: tour-entra 0.25s ease-out both;
+}
+.tour__balao:focus-visible {
+  box-shadow: 0 0 0 3px var(--acento), 0 18px 40px rgb(0 0 0 / 30%);
+}
+.tour__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.tour__contagem {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--acento-claro);
+  color: var(--acento-forte);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.tour__fechar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--raio-ctrl);
+  background: transparent;
+  color: var(--tinta-suave);
+  cursor: pointer;
+}
+.tour__fechar:hover {
+  background: var(--superficie-2);
+  color: var(--tinta);
+}
+.tour__titulo {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+.tour__texto {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.tour__pontos {
+  display: flex;
+  gap: 5px;
+  margin: 12px 0 10px;
+}
+.tour__pontos span {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--linha);
+  transition: width 0.2s, background 0.2s;
+}
+.tour__pontos .feito {
+  background: color-mix(in srgb, var(--acento) 45%, var(--linha));
+}
+.tour__pontos .ativo {
+  width: 22px;
+  background: var(--acento);
+}
+.tour__acoes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.tour__pular {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--tinta-suave);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.tour__proximo {
+  margin-left: auto;
+}
+@keyframes tour-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes tour-chamada {
+  to {
+    box-shadow: 0 0 0 8px rgb(255 207 51 / 0%);
+  }
+}
+@media (max-width: 720px) {
+  .tour-botao {
+    font-size: 0;
+    gap: 0;
+    padding: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour__destaque,
+  .tour__balao,
+  .tour-botao--novo::after {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* =========================================================
+   Legibilidade (tema claro): paleta de alto contraste e fonte padrão
+   Metas: texto ≥ 7:1 (AAA) sempre que possível, nunca abaixo de 4,5:1;
+   bordas e controles ≥ 3:1; texto nunca menor que 12px.
+   ========================================================= */
+:root {
+  --bg: #eef1f5; /* fundo levemente acinzentado: separa os painéis brancos e reduz o brilho */
+  --superficie: #ffffff;
+  --superficie-2: #f3f5f8;
+  --superficie-3: #e6eaf0;
+  --tinta: #0f1726; /* ≈ 17:1 sobre branco */
+  --tinta-suave: #3b4556; /* ≈ 9,6:1 sobre branco (antes 6,2:1) */
+  --linha: #c3cbd6;
+  --linha-forte: #7d8899; /* bordas de controles ≥ 3:1 */
+  --acento: #00478f; /* ≈ 9,5:1 */
+  --acento-forte: #00346b;
+  --acento-claro: #e3edf8;
+  --acento-solido: #004f9d;
+  --acento-solido-forte: #003c78;
+  --ok: #11603d;
+  --ok-claro: #def2e7;
+  --alerta: #6e4400;
+  --alerta-claro: #fff0cc;
+  --erro: #9b1b1b;
+  --erro-claro: #fce3e3;
+  --info: #1a4f9e;
+  --info-claro: #e2ecfb;
+  --codigo-tinta: #14223a;
+  --foco: #00478f;
+  --sombra: 0 1px 2px rgb(16 24 40 / 10%), 0 2px 8px rgb(16 24 40 / 6%);
+  /* fonte padrão do sistema operacional (Segoe UI no Windows, San Francisco no macOS, Roboto no Android) */
+  --fonte: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', 'Courier New', monospace;
+}
+html {
+  font-size: 106.25%; /* 17px: um pouco maior que o padrão, respeita o zoom do navegador */
+}
+body {
+  font-size: 1rem;
+  line-height: 1.6;
+  letter-spacing: 0.005em;
+}
+/* textos monoespaçados usam a mesma pilha padrão */
+.depurador,
+.thread__estado,
+.inspecao__estado,
+.variaveis dl {
+  font-family: var(--mono);
+}
+/* foco visível e espesso */
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* tamanhos mínimos: nada abaixo de 12px */
+.thread__estado {
+  font-size: 0.72rem;
+}
+.inspecao__estado,
+.selo,
+.peca__id,
+.tour__contagem,
+.narracao__contagem,
+.depurador__passo,
+.variaveis__lock,
+.inspecao__agiu {
+  font-size: max(0.72rem, 12px);
+}
+.peca__nota {
+  font-size: 12.5px;
+  opacity: 1;
+}
+.legenda,
+.player__atalhos,
+.indicadores dt,
+.galeria__visual-legenda {
+  font-size: max(0.82rem, 13px);
+}
+
+/* cores de estado escurecidas no tema claro (texto ≥ 4,5:1) */
+.thread {
+  --estado: #11603d;
+}
+.thread--waiting {
+  --estado: #8a4b00;
+}
+.thread--deadlock {
+  --estado: #9b1b1b;
+}
+.inspecao__estado {
+  color: #11603d;
+}
+.inspecao__estado--waiting {
+  color: #8a4b00;
+}
+.inspecao__estado--deadlock {
+  color: #9b1b1b;
+}
+.variaveis dt {
+  color: #5b2fa0;
+}
+
+/* nomes coloridos dos filósofos: mesmo matiz, mais escuro para leitura */
+.cor-filosofo {
+  color: color-mix(in srgb, var(--cor) 62%, #000);
+}
+.historico__quem {
+  background: color-mix(in srgb, var(--cor) 68%, #000);
+  text-shadow: none;
+}
+.rotulo-garfo--posse {
+  background: color-mix(in srgb, var(--dono) 68%, #000);
+  text-shadow: none;
+}
+.legenda-mesa__balao {
+  color: #3b2a00;
+}
+
+/* peças de blocos: texto branco com contraste ≥ 4,5:1 */
+.peca--pensar {
+  --cor: #5f6b7e;
+}
+.peca--pegar {
+  --cor: #1f63b0;
+}
+.peca--comer {
+  --cor: #1b7a43;
+}
+.peca--devolver {
+  --cor: #b4500f;
+}
+.peca--controle {
+  --cor: #556275;
+}
+.peca--chapeu {
+  --cor: #b45f06;
+}
+.peca-c--laco {
+  --cor: #8a6100;
+}
+.peca__id {
+  background: rgb(0 0 0 / 30%);
+}
+.area-blocos {
+  --area-bg: #f3f5f8;
+  --area-ponto: #c3cbd6;
+}
+
+/* selos com texto escuro sobre fundo claro (AAA) */
+.selo--proxima {
+  background: #dbe8ff;
+  color: #123a7a;
+}
+.selo--executou {
+  background: #d4f0e1;
+  color: #0c4a2e;
+}
+.selo--aguardando {
+  background: #ffecc2;
+  color: #5c3800;
+}
+.selo--falhou {
+  background: #fddada;
+  color: #7f1515;
+}
+
+/* tema escuro: mantém as cores originais (já claras sobre fundo escuro) */
+:root[data-tema='escuro'] .cor-filosofo {
+  color: color-mix(in srgb, var(--cor) 75%, #fff);
+}
+:root[data-tema='escuro'] .thread {
+  --estado: #4ade80;
+}
+:root[data-tema='escuro'] .thread--waiting {
+  --estado: #fbbf24;
+}
+:root[data-tema='escuro'] .thread--deadlock {
+  --estado: #f87171;
+}
+:root[data-tema='escuro'] .inspecao__estado {
+  color: #4ade80;
+}
+:root[data-tema='escuro'] .inspecao__estado--waiting {
+  color: #fbbf24;
+}
+:root[data-tema='escuro'] .inspecao__estado--deadlock {
+  color: #f87171;
+}
+:root[data-tema='escuro'] .variaveis dt {
+  color: #c4a3f5;
+}
+:root[data-tema='escuro'] .area-blocos {
+  --area-bg: #0c1828;
+  --area-ponto: #1f3352;
+}
+
+/* quem pede alto contraste no sistema recebe bordas e textos ainda mais fortes */
+@media (prefers-contrast: more) {
+  :root:not([data-tema='escuro']) {
+    --tinta-suave: #1f2937;
+    --linha: #8792a2;
+  }
+}
+/* etiquetas sobre a mesa 3D: mínimo de 12px */
+.cartao-nome__id,
+.cartao-nome__estado,
+.rotulo-garfo,
+.rotulo-garfo__lado,
+.legenda-mesa__balao,
+.cartao-nome__agiu {
+  font-size: 12px;
+}
+.galeria small,
+.inicio small {
+  font-size: max(0.75rem, 12px);
+}
+.marca__nome small {
+  font-size: 12px;
+}
+/* celular: com a fonte maior, a linha de estratégia precisa quebrar */
+@media (max-width: 600px) {
+  .lab__estrategia {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}
+
+/* =========================================================
+   Navbar e rodapé no azul institucional da UniRV (somente tema claro)
+   ========================================================= */
+.logo--branca {
+  filter: brightness(0) invert(1); /* versão preta da marca vira branca */
+}
+.topo {
+  background: #004f9d;
+  color: #fff;
+  border-bottom: 0;
+  box-shadow: 0 2px 10px rgb(0 40 90 / 25%);
+}
+.topo .marca,
+.topo .marca__nome {
+  color: #fff;
+}
+.topo .marca__nome small {
+  color: #d6e6f7;
+}
+.topo .marca__divisor {
+  background: rgb(255 255 255 / 40%);
+}
+.topo__link {
+  color: #e6f0fb;
+}
+.topo__link:hover {
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+}
+.topo__link--ativo {
+  background: #fff;
+  color: #003c78;
+}
+.tour-botao {
+  border-color: rgb(255 255 255 / 45%);
+}
+.topo :focus-visible {
+  outline-color: #fff;
+}
+.rodape-inst {
+  max-width: none;
+  margin: 0;
+  padding-inline: max(clamp(16px, 3vw, 32px), calc((100% - 1400px) / 2 + 32px));
+  background: #004f9d;
+  color: #e6f0fb;
+  border-top: 0;
+}
+.rodape-inst strong {
+  color: #fff;
+}
+
+/* ícones de marca nas abas de código */
+.icone-marca--scratch {
+  color: #e6890b;
+}
+.icone-marca--java {
+  color: #d16d00;
+}
+.aba--ativa .icone-marca {
+  color: #fff;
+}
+
+/* =========================================================
+   Mais cor: azul institucional nas áreas de apoio, menos branco
+   ========================================================= */
+:root {
+  --bg: #e6edf6; /* fundo azul-acinzentado em vez de cinza neutro */
+  --azul-suave: #e3eefa;
+  --azul-borda: #b9d0ea;
+}
+/* faixas de cabeçalho dos painéis */
+.palco__barra,
+.narracao__aba,
+.lab__detalhes > .abas {
+  background: var(--azul-suave);
+  border-bottom-color: var(--azul-borda);
+}
+.lab__detalhes > .abas {
+  margin: -16px -16px 12px;
+  padding: 6px 12px 0;
+  border-radius: var(--raio) var(--raio) 0 0;
+}
+/* abas: a ativa fica preenchida de azul */
+.aba--ativa {
+  background: #004f9d;
+  color: #fff;
+  border-radius: var(--raio-ctrl) var(--raio-ctrl) 0 0;
+}
+.aba--ativa:hover {
+  color: #fff;
+}
+/* controles: faixa levemente azulada separa a mesa dos botões */
+.player--embutido {
+  background: #f1f6fc;
+  border-top: 1px solid var(--azul-borda);
+}
+.evento {
+  background: #f7faff;
+}
+/* indicadores com uma cor por métrica */
+.indicadores > div:nth-child(1) {
+  background: #e3f4ea;
+  border-color: #b4dcc4;
+}
+.indicadores > div:nth-child(1) svg {
+  color: #11603d;
+}
+.indicadores > div:nth-child(2) {
+  background: #fff3d9;
+  border-color: #f0d49a;
+}
+.indicadores > div:nth-child(2) svg {
+  color: #8a4b00;
+}
+.indicadores > div:nth-child(3) {
+  background: #fde8e8;
+  border-color: #efbcbc;
+}
+.indicadores > div:nth-child(3) svg {
+  color: #9b1b1b;
+}
+/* cabeçalho da simulação e painéis com borda azul discreta */
+.cartao {
+  border-color: var(--azul-borda);
+}
+.lab__cabecalho .botao--secundario {
+  border-color: #004f9d;
+  color: #004f9d;
+}
+
+/* início: hero em azul, cartões de simulação com faixa colorida */
+.galeria__hero {
+  background: linear-gradient(135deg, #004f9d 0%, #0a63b8 55%, #1f7fd0 100%);
+  border: 0;
+  color: #fff;
+}
+.galeria__hero h1,
+.galeria__hero h1 span,
+.galeria__hero .galeria__lead,
+.galeria__hero .galeria__lead strong,
+.galeria__hero .sobretitulo,
+.galeria__hero .inicio__passos,
+.galeria__hero .inicio__passos small {
+  color: #fff;
+}
+.galeria__hero h1 span {
+  color: #ffd166;
+}
+.galeria__hero .inicio__passo-icone {
+  background: rgb(255 255 255 / 16%);
+  color: #fff;
+}
+.galeria__hero .galeria__cta--principal {
+  background: #ffd166;
+  border-color: #ffd166;
+  color: #1b2a40;
+}
+.galeria__hero .galeria__cta--secundario {
+  background: transparent;
+  border-color: rgb(255 255 255 / 70%);
+  color: #fff;
+}
+.galeria__hero .galeria__visual .mini-mesa,
+.galeria__hero .galeria__visual-legenda {
+  background: rgb(255 255 255 / 94%);
+  color: var(--tinta);
+}
+.simulacao {
+  border-left: 5px solid #004f9d;
+}
+.inicio__simulacoes li:nth-child(2) .simulacao {
+  border-left-color: #1b7a43;
+}
+.inicio__simulacoes li:nth-child(3) .simulacao {
+  border-left-color: #8a6100;
+}
+.inicio__simulacoes li:nth-child(4) .simulacao {
+  border-left-color: #6b3fb0;
+}
+.inicio__simulacoes li:nth-child(5) .simulacao {
+  border-left-color: #b4500f;
+}
+.conceito-chip {
+  background: var(--azul-suave);
+  border-color: var(--azul-borda);
+  color: #00346b;
+}
+.inicio__titulo {
+  color: #00346b;
+}

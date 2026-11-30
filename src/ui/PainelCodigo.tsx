@@ -1,4 +1,4 @@
-import { Bug, Check, Coffee, Hourglass, OctagonAlert, Pause, Play, Puzzle, X } from 'lucide-react';
+import { Bug, Check, Hourglass, OctagonAlert, Pause, Play, X } from 'lucide-react';
 import { useMemo } from 'react';
 import {
   estadoVisivel,
@@ -14,6 +14,7 @@ import { blocosDe, JAVA_PROGRAMA_COMPLETO, JAVA_RUN } from '../content/codigo';
 import { ladoDoGarfo } from '../content/textos';
 import Blocos, { Selo, type Marca } from './Blocos';
 import Avatar from './Avatar';
+import { IconeJava, IconeScratch } from './icones';
 import { expressaoDe, VISUAL } from '../content/bonecos';
 import { COR_FILOSOFO } from './cores';
 
@@ -147,7 +148,7 @@ export default function PainelCodigo({ mesa, inspecionado, ultimoEvento, aba, ro
         <Avatar filosofo={i} expressao={expressaoDe(mesa, i)} tamanho={34} />
         <div className="inspecao__texto">
           <strong>
-            Thread <span style={{ color: COR_FILOSOFO[i] }}>P{i}</span> · {VISUAL[i].nome}
+            Thread <span className="cor-filosofo" style={{ '--cor': COR_FILOSOFO[i] } as React.CSSProperties}>P{i}</span> · {VISUAL[i].nome}
           </strong>
           <span className={`inspecao__estado inspecao__estado--${estadoP.toLowerCase()}`}>
             {estadoP} · {ROTULO_THREAD[estadoP]}
@@ -168,7 +169,7 @@ export default function PainelCodigo({ mesa, inspecionado, ultimoEvento, aba, ro
             className={`aba ${aba === a ? 'aba--ativa' : ''}`}
             onClick={() => onAba(a)}
           >
-            {a === 'blocos' ? <Puzzle size={16} aria-hidden="true" /> : <Coffee size={16} aria-hidden="true" />}
+            {a === 'blocos' ? <IconeScratch tamanho={18} /> : <IconeJava tamanho={18} />}
             {a === 'blocos' ? 'Blocos' : 'Java'}
           </button>
         ))}

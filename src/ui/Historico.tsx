@@ -41,7 +41,7 @@ export default function Historico({ eventos, visualizando, onVisualizar }: Props
               <span className="historico__passo">{e.passo}</span>
               <Icone size={16} aria-hidden="true" className={`historico__icone historico__icone--${e.resultado}`} />
               <Avatar filosofo={e.filosofo} expressao={expressaoDoResultado(e.resultado)} tamanho={26} />
-              <span className="historico__quem" style={{ background: COR_FILOSOFO[e.filosofo] }}>
+              <span className="historico__quem" style={{ '--cor': COR_FILOSOFO[e.filosofo] } as React.CSSProperties}>
                 P{e.filosofo}
               </span>
               <code className="historico__id">{e.instrucao}</code>

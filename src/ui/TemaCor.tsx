@@ -37,7 +37,10 @@ export function ProvedorTemaCor({ children }: { children: ReactNode }) {
     return () => mq.removeEventListener('change', ouvir);
   }, []);
 
-  const escuro = preferencia === 'escuro' || (preferencia === 'sistema' && sistema);
+  // a plataforma usa somente o tema claro
+  const escuro = false;
+  void preferencia;
+  void sistema;
 
   useEffect(() => {
     const raiz = document.documentElement;
