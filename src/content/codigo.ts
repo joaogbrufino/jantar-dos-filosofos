@@ -101,8 +101,8 @@ export type Categoria = 'pensar' | 'pegar' | 'tentar' | 'comer' | 'devolver' | '
 
 export type Bloco =
   | { tipo: 'laco'; rotulo: string; filhos: Bloco[] }
-  | { tipo: 'acao'; id?: string; rotulo: string; categoria: Categoria; nota?: string }
-  | { tipo: 'se'; id: string; rotulo: string; sucesso: Bloco[]; falha: Bloco[] }
+  | { tipo: 'acao'; id?: string; rotulo: string; param?: string; categoria: Categoria; nota?: string }
+  | { tipo: 'se'; id: string; rotulo: string; param?: string; sucesso: Bloco[]; falha: Bloco[] }
   | { tipo: 'protegido'; corpo: Bloco[]; sempre: Bloco[] };
 
 interface GarfosRotulo {
@@ -122,8 +122,9 @@ export function blocosDe(estrategia: Estrategia, g: GarfosRotulo): Bloco {
         {
           tipo: 'se',
           id: 'T1',
-          rotulo: `tentar pegar ${g.primeiro}`,
-          falha: [{ tipo: 'acao', rotulo: 'voltar ao início (sem segurar nada)', categoria: 'controle' }],
+          rotulo: 'tentar pegar',
+          param: g.primeiro,
+          falha: [{ tipo: 'acao', rotulo: 'voltar ao início', nota: 'sem segurar nada', categoria: 'controle' }],
           sucesso: [
             {
               tipo: 'protegido',
@@ -131,11 +132,12 @@ export function blocosDe(estrategia: Estrategia, g: GarfosRotulo): Bloco {
                 {
                   tipo: 'se',
                   id: 'T2',
-                  rotulo: `tentar pegar ${g.segundo}`,
+                  rotulo: 'tentar pegar',
+                  param: g.segundo,
                   falha: [
                     {
                       tipo: 'acao',
-                      rotulo: 'sair do bloco → "sempre" devolve o 1º garfo',
+                      rotulo: 'sair', nota: '“sempre” devolve o 1º garfo',
                       categoria: 'controle',
                     },
                   ],
@@ -143,12 +145,12 @@ export function blocosDe(estrategia: Estrategia, g: GarfosRotulo): Bloco {
                     {
                       tipo: 'protegido',
                       corpo: [{ tipo: 'acao', id: 'T3', rotulo: 'comer', categoria: 'comer' }],
-                      sempre: [{ tipo: 'acao', id: 'T4', rotulo: `devolver ${g.segundo}`, categoria: 'devolver' }],
+                      sempre: [{ tipo: 'acao', id: 'T4', rotulo: 'devolver', param: g.segundo, categoria: 'devolver' }],
                     },
                   ],
                 },
               ],
-              sempre: [{ tipo: 'acao', id: 'T5', rotulo: `devolver ${g.primeiro}`, categoria: 'devolver' }],
+              sempre: [{ tipo: 'acao', id: 'T5', rotulo: 'devolver', param: g.primeiro, categoria: 'devolver' }],
             },
           ],
         },
@@ -165,7 +167,7 @@ export function blocosDe(estrategia: Estrategia, g: GarfosRotulo): Bloco {
       {
         tipo: 'acao',
         id: `${p}1`,
-        rotulo: `pegar ${g.primeiro}`,
+        rotulo: 'pegar', param: g.primeiro,
         nota: 'espera se ocupado',
         categoria: 'pegar',
       },
@@ -175,17 +177,17 @@ export function blocosDe(estrategia: Estrategia, g: GarfosRotulo): Bloco {
           {
             tipo: 'acao',
             id: `${p}2`,
-            rotulo: `pegar ${g.segundo}`,
+            rotulo: 'pegar', param: g.segundo,
             nota: 'espera se ocupado',
             categoria: 'pegar',
           },
           {
             tipo: 'protegido',
             corpo: [{ tipo: 'acao', id: `${p}3`, rotulo: 'comer', categoria: 'comer' }],
-            sempre: [{ tipo: 'acao', id: `${p}4`, rotulo: `devolver ${g.segundo}`, categoria: 'devolver' }],
+            sempre: [{ tipo: 'acao', id: `${p}4`, rotulo: 'devolver', param: g.segundo, categoria: 'devolver' }],
           },
         ],
-        sempre: [{ tipo: 'acao', id: `${p}5`, rotulo: `devolver ${g.primeiro}`, categoria: 'devolver' }],
+        sempre: [{ tipo: 'acao', id: `${p}5`, rotulo: 'devolver', param: g.primeiro, categoria: 'devolver' }],
       },
     ],
   };

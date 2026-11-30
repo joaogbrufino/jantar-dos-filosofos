@@ -95,7 +95,7 @@ export default function PainelCodigo({ mesa, inspecionado, ultimoEvento, aba, on
 
       <div id="painel-aba-codigo" role="tabpanel" aria-labelledby={`aba-${aba}`} className="painel-codigo__corpo">
         {aba === 'blocos' ? (
-          <Blocos raiz={blocos} marcas={marcas} />
+          <Blocos raiz={blocos} marcas={marcas} filosofo={i} />
         ) : (
           <Java estrategia={mesa.estrategia} filosofo={i} marcas={marcas} primeiro={primeiro} segundo={segundo} />
         )}
