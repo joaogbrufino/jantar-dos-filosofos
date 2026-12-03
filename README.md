@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://www.unirv.edu.br/icones2023/logo_24.png" alt="Universidade de Rio Verde (UniRV)" width="280" />
+  <img src="docs/capturas/readme/emblema.svg" alt="Emblema da Mesa dos Filósofos: a mesa vista de cima, com cinco lugares e cinco garfos" width="120" />
 </p>
 
 <h1 align="center">Mesa dos Filósofos</h1>
@@ -10,10 +10,10 @@
 </p>
 
 <p align="center">
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-004F9D?logo=react&logoColor=white" />
-  <img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-004F9D?logo=typescript&logoColor=white" />
-  <img alt="Three.js" src="https://img.shields.io/badge/Three.js-r187-004F9D?logo=threedotjs&logoColor=white" />
-  <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-004F9D?logo=vite&logoColor=white" />
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-6E1A2C?logo=react&logoColor=white" />
+  <img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-6E1A2C?logo=typescript&logoColor=white" />
+  <img alt="Three.js" src="https://img.shields.io/badge/Three.js-r187-6E1A2C?logo=threedotjs&logoColor=white" />
+  <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-6E1A2C?logo=vite&logoColor=white" />
   <img alt="Testes: Vitest" src="https://img.shields.io/badge/testes-Vitest-009640?logo=vitest&logoColor=white" />
 </p>
 
@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/capturas/readme/inicio.png" alt="Tela inicial: o título, as ações Começar e Simulação livre, a mesa redonda com os filósofos P0 a P4 entre os garfos G0 a G4 e o índice das simulações" width="900" />
+  <img src="docs/capturas/readme/inicio.png" alt="Tela inicial: barra em vinho escuro com meandro grego, o título O Jantar dos Filósofos, passo a passo, as ações Começar e Simulação livre, a mesa posta com os filósofos P0 a P4 entre os garfos de bronze G0 a G4 e o cardápio das simulações" width="900" />
 </p>
 
 ---
@@ -75,7 +75,7 @@ Cinco cenários com a ordem de turnos fixa. Cada um tem o que observar, notas no
 | 5 | TryLock em sincronia: livelock | Livelock | 30 |
 
 <p align="center">
-  <img src="docs/capturas/readme/impasse.png" alt="Simulação 1 no passo 10: os cinco filósofos em impasse na mesa 3D, a cadeia P0 → P1 → P2 → P3 → P4 → P0 abaixo da cena, a linha do tempo e a narração com a conclusão sobre as condições de Coffman" width="900" />
+  <img src="docs/capturas/readme/impasse.png" alt="Simulação 1 no passo 10: os cinco filósofos em impasse na mesa 3D sobre o tapete vinho com meandro, a cadeia P0 → P1 → P2 → P3 → P4 → P0 abaixo da cena, a linha do tempo e a simposiarca narrando a conclusão sobre as condições de Coffman" width="900" />
   <br />
   <sub><b>Simulação 1, passo 10.</b> O ciclo de espera fecha. A cena, a frase do evento, a linha do tempo e a narração contam a mesma coisa.</sub>
 </p>
@@ -84,7 +84,7 @@ Cinco cenários com a ordem de turnos fixa. Cada um tem o que observar, notas no
 
 - **Mesa 3D animada.** Cada evento do motor vira um gesto: a mão alcança o garfo, o garfo viaja até o novo dono, quem está bloqueado mantém o braço estendido e quem come leva a mão ao prato. Cartões mostram nome, estado e saciedade, e linhas tracejadas indicam qual garfo cada um quer.
 - **Código sincronizado.** As abas **Blocos** e **Java** acompanham o passo, com selos para *próxima*, *executou*, *aguardando* e *falhou*, e um painel no estilo de depurador com o estado de cada thread.
-- **Narração.** O narrador explica cada momento importante, e a seção **O que observar** guia a atenção antes de começar.
+- **Narração.** A **simposiarca**, anfitriã do banquete, explica cada momento importante, e a seção **O que observar** guia a atenção antes de começar.
 - **Reprodução.** Reproduzir, pausar, avançar, voltar, reiniciar e três velocidades (0,5×, 1×, 2×). A linha do tempo, colorida pelo resultado de cada passo, deixa saltar para qualquer ponto.
 
 ### Simulação livre
@@ -100,7 +100,7 @@ Escolha a estratégia (**Ingênua**, **Par/ímpar** ou **TryLock**), o escalonad
 Na aba **Comparar estratégias**, duas estratégias correm com a mesma ordem de turnos, lado a lado, com a primeira diferença destacada.
 
 <p align="center">
-  <img src="docs/capturas/readme/comparar.png" alt="Tabela que compara a estratégia Ingênua com a Par/ímpar na mesma ordem de turnos, com a primeira diferença no passo 2 destacada" width="900" />
+  <img src="docs/capturas/readme/comparar.png" alt="Tabela que compara a estratégia Par/ímpar com a Ingênua na mesma ordem de turnos, com a primeira diferença no passo 2 destacada" width="900" />
 </p>
 
 ### Feita para estudar em qualquer tela
@@ -176,12 +176,14 @@ tests/         testes do motor, das simulações prontas e da narração
 <details>
 <summary><b>Sistema visual</b></summary>
 
-A interface usa a skill de design [Hallmark](https://github.com/Nutlope/hallmark), instalada em `.claude/skills/hallmark`.
+O design system **Simpósio** traz o tema para a interface: o jantar dos filósofos como um banquete grego.
 
-- **Cores:** tokens em OKLCH em [`src/tokens.css`](src/tokens.css). Papel azulado, tinta azul-marinho e o azul institucional `#004F9D` só nas ações e no que está ativo.
-- **Tipografia:** títulos em serifa do sistema (Charter, Cambria), interface em `system-ui` e código em monoespaçada.
-- **Superfícies:** fios finos no lugar de sombras, espaçamento numa escala de 4 px e raios de 4 px nos controles e 6 px nos cartões.
-- **Verificação:** `node .claude/skills/hallmark/scripts/sloplint.mjs src --scope app` confere contraste, foco, tokens e animações.
+- **Cores:** tokens em OKLCH em [`src/tokens.css`](src/tokens.css). Toalha de linho cru no fundo, tinta sépia no texto e o **vinho** como único sinal de ação. Terracota, bronze e oliva ficam nos ornamentos. A barra superior e o rodapé usam o vinho mais escuro.
+- **Tipografia:** títulos em **Cormorant Garamond** e texto em **Alegreya Sans**, as duas servidas pelo próprio projeto (`@fontsource`), e código em monoespaçada.
+- **Assinatura:** o **meandro grego** sob a barra superior, no rodapé e no tapete da cena 3D. Na página inicial, as simulações formam um **cardápio**, com pratos de I a V.
+- **Cena 3D:** o salão segue a mesma paleta, com luz quente de velas, piso em mosaico de terracota, oliveiras e uvas na mesa. Uma vinheta sépia esconde o vazio ao redor do diorama.
+- **Superfícies:** fios finos no lugar de sombras, espaçamento numa escala de 4 px e raios de 5 px nos controles e 8 px nos cartões.
+- **Verificação:** o lint da skill Hallmark (`node .claude/skills/hallmark/scripts/sloplint.mjs src --scope app`) confere contraste, foco, tokens e animações.
 
 </details>
 
