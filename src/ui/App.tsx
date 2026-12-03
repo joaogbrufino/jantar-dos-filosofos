@@ -63,8 +63,8 @@ function Aplicacao() {
       <header className="topo">
         <button type="button" className="marca" onClick={inicio} aria-label="Mesa dos Filósofos, UniRV: ir para o início">
           <img
-            className="marca__logo logo--branca"
-            src="/marca/unirv-horizontal-preto.webp"
+            className="marca__logo"
+            src="/marca/unirv-horizontal-azul.webp"
             alt=""
             width={59}
             height={30}
@@ -127,9 +127,9 @@ function Aplicacao() {
         />
         <div>
           <p>
-            <strong>Universidade de Rio Verde (UniRV)</strong> · Projeto acadêmico da disciplina Desenvolvimento de Software para
-            Concorrência.
+            <strong>Universidade de Rio Verde (UniRV)</strong>
           </p>
+          <p>Projeto acadêmico da disciplina Desenvolvimento de Software para Concorrência.</p>
         </div>
       </footer>
     </>

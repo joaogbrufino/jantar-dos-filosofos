@@ -299,7 +299,7 @@ function Rotulos({ mesa, inspecionado, ultimoEvento, onFilosofo, onGarfo, camada
               <Icone size={12} aria-hidden="true" /> {subtitulo(mesa, i)}
             </span>
             <span className="cartao-nome__barra" title={`Saciedade: ${Math.round(s * 100)}%`}>
-              <span className={`cartao-nome__nivel cartao-nome__nivel--${nivel}`} style={{ width: `${s * 100}%` }} />
+              <span className={`cartao-nome__nivel cartao-nome__nivel--${nivel}`} style={{ transform: `scaleX(${s})` }} />
             </span>
           </button>
         );

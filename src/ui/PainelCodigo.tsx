@@ -298,9 +298,19 @@ function Java({
 
 function Legenda() {
   return (
-    <p className="legenda">
-      <Selo marca="proxima" /> próxima instrução · <Selo marca="executou" /> acabou de executar ·{' '}
-      <Selo marca="aguardando" /> bloqueado · <Selo marca="falhou" /> tentativa falhou
-    </p>
+    <ul className="legenda">
+      <li>
+        <Selo marca="proxima" /> próxima instrução
+      </li>
+      <li>
+        <Selo marca="executou" /> acabou de executar
+      </li>
+      <li>
+        <Selo marca="aguardando" /> bloqueado
+      </li>
+      <li>
+        <Selo marca="falhou" /> tentativa falhou
+      </li>
+    </ul>
   );
 }

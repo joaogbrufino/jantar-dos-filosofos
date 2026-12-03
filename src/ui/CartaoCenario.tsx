@@ -44,7 +44,7 @@ export default function CartaoCenario({ cenario, mesa, evento }: { cenario: Cena
       <header className="narracao__aba">
         <h2 id="titulo-narracao">Narração</h2>
         <span className="narracao__progresso" aria-hidden="true">
-          <span style={{ width: `${(Math.min(passo, total) / total) * 100}%` }} />
+          <span style={{ transform: `scaleX(${Math.min(passo, total) / total})` }} />
         </span>
       </header>
 
