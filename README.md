@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/marca/unirv-vertical-cor.webp" alt="Universidade de Rio Verde (UniRV)" width="150" />
+  <img src="https://www.unirv.edu.br/icones2023/logo_24.png" alt="Universidade de Rio Verde (UniRV)" width="280" />
 </p>
 
 <h1 align="center">Mesa dos Filósofos</h1>
