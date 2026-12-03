@@ -223,6 +223,20 @@ main {
   .marca__divisor {
     display: none;
   }
+  /* celular: os três destinos cabem sem rolagem; o rótulo basta, sem ícone */
+  .topo__nav {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .topo__link {
+    padding: 0 var(--space-xs);
+  }
+  .topo__link svg {
+    display: none;
+  }
+  .topo__link::after {
+    inset-inline: var(--space-xs);
+  }
   .rodape-inst {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -412,8 +426,8 @@ main {
   align-items: baseline;
   gap: var(--space-md);
   width: 100%;
-  min-height: 64px;
-  padding: var(--space-md) var(--space-xs);
+  min-height: 52px;
+  padding: var(--space-sm) var(--space-xs);
   border: 0;
   background: none;
   color: var(--color-ink);
