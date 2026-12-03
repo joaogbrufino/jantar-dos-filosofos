@@ -1,0 +1,29 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand",
+  "axes": "light/roman-serif/cool",
+  "hero": "none (app screen)",
+  "nav": "kept top bar",
+  "footer": "ink band, logo and course line",
+  "imagery": "product built (round table)",
+  "photos": [],
+  "entry": "index of simulations",
+  "fingerprint": "paper-serif-index-table",
+  "sections": [
+   "abertura",
+   "simulacoes",
+   "conceitos",
+   "laboratorio"
+  ],
+  "signature": "the round table, P0-P4 between G0-G4",
+  "waived": [
+   "3"
+  ],
+  "prompt": "didactic platform for the dining philosophers problem, UniRV concurrency course",
+  "date": "2026-12-03"
+ }
+]

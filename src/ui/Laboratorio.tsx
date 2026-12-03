@@ -1,7 +1,6 @@
 import {
   ArrowLeft,
   ChevronRight,
-  CircleX,
   Coffee,
   History,
   Info,
@@ -9,8 +8,6 @@ import {
   Scale,
   Sparkles,
   Table2,
-  Timer,
-  UtensilsCrossed,
   X,
 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
@@ -169,9 +166,9 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
   const aguardaInspecionado = mesaExibida.filosofos[rodada.inspecionado].aguardando;
 
   const metricas = [
-    { Icone: UtensilsCrossed, valor: mesaExibida.refeicoesTotais, rotulo: 'refeições' },
-    { Icone: Timer, valor: mesaExibida.passosDesdeRefeicao, rotulo: 'passos sem refeição' },
-    { Icone: CircleX, valor: mesaExibida.falhasDesdeRefeicao, rotulo: 'tentativas falhas' },
+    { valor: mesaExibida.refeicoesTotais, rotulo: 'refeições' },
+    { valor: mesaExibida.passosDesdeRefeicao, rotulo: 'passos sem refeição' },
+    { valor: mesaExibida.falhasDesdeRefeicao, rotulo: 'tentativas falhas' },
   ];
 
   return (
@@ -252,7 +249,7 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
               <span className="palco__divisor" aria-hidden="true" />
               <span className="palco__rotulo">Último a agir</span>
               {ultimoAtor === null ? (
-                <span className="palco__vazio">—</span>
+                <span className="palco__vazio">ninguém ainda</span>
               ) : (
                 <button
                   type="button"
@@ -310,9 +307,9 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
               </summary>
               <ul className="legenda-mesa" aria-label="Legenda da mesa">
                 <li>
-                  <span className="legenda-mesa__anel" style={{ '--c': '#3b82f6' } as React.CSSProperties} />
-                  <span className="legenda-mesa__anel" style={{ '--c': '#f5a524' } as React.CSSProperties} />
-                  <span className="legenda-mesa__anel" style={{ '--c': '#22c55e' } as React.CSSProperties} />
+                  <span className="legenda-mesa__anel" style={{ '--c': 'var(--anel-livre)' } as React.CSSProperties} />
+                  <span className="legenda-mesa__anel" style={{ '--c': 'var(--anel-esperando)' } as React.CSSProperties} />
+                  <span className="legenda-mesa__anel" style={{ '--c': 'var(--anel-comendo)' } as React.CSSProperties} />
                   Anel: livre, esperando, comendo
                 </li>
                 <li>
@@ -402,9 +399,8 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
         <aside className="lab__lateral" aria-label="Narração e código">
           {cenario && <CartaoCenario cenario={cenario} mesa={mesaExibida} evento={ultimoEvento} />}
           <dl className="indicadores" aria-label="Indicadores da rodada">
-            {metricas.map(({ Icone, valor, rotulo }) => (
+            {metricas.map(({ valor, rotulo }) => (
               <div key={rotulo}>
-                <Icone size={16} aria-hidden="true" />
                 <dd>{valor}</dd>
                 <dt>{rotulo}</dt>
               </div>

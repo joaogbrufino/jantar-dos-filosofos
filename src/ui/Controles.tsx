@@ -182,9 +182,22 @@ export default function Controles(p: Props) {
       )}
 
       {p.aviso && <p className="player__aviso">{p.aviso}</p>}
-      <p className="player__atalhos" aria-hidden="true">
-        <kbd>Espaço</kbd> reproduzir · <kbd>→</kbd> passo {p.onVoltar && (<>· <kbd>←</kbd> voltar </>)}· <kbd>R</kbd> reiniciar
-      </p>
+      <ul className="player__atalhos" aria-hidden="true">
+        <li>
+          <kbd>Espaço</kbd> reproduzir
+        </li>
+        <li>
+          <kbd>→</kbd> passo
+        </li>
+        {p.onVoltar && (
+          <li>
+            <kbd>←</kbd> voltar
+          </li>
+        )}
+        <li>
+          <kbd>R</kbd> reiniciar
+        </li>
+      </ul>
     </section>
   );
 }
