@@ -818,12 +818,12 @@ function Filosofo({ i, mesa, evento, duracao, inspecionado, madeira, escura, reg
         </mesh>
       </group>
 
-      {/* Lugar à mesa: sousplat dourado, guardanapo e taça do Salão clássico. */}
+      {/* Lugar à mesa: sousplat de bronze, guardanapo e taça de vinho do simpósio. */}
       <group position={pos(anguloFilosofo(i), 2.2, TOPO)} rotation={[0, olhar, 0]}>
         <>
             <mesh position={[0, 0.02, 0]}>
               <cylinderGeometry args={[0.54, 0.54, 0.016, 40]} />
-              <Plastico cor="#d4af37" rugosidade={0.25} />
+              <Plastico cor="#c09a4e" rugosidade={0.25} />
             </mesh>
             <RoundedBox args={[0.34, 0.04, 0.16]} radius={0.015} smoothness={2} position={[0, 0.035, 0.6]} rotation={[0, 0, 0]}>
               <Plastico cor={cor} rugosidade={0.6} />

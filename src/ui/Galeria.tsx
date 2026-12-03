@@ -37,6 +37,9 @@ const REFERENCIAS = [
   'SILBERSCHATZ, A.; GALVIN, P. B.; GAGNE, G. Operating System Concepts. 10. ed. Hoboken: Wiley, 2018.',
 ];
 
+/** Os pratos do cardápio são numerados como cursos de um banquete. */
+const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+
 const EXPRESSOES: Expressao[] = ['pensando', 'tentando', 'comendo', 'aguardando', 'devolvendo'];
 
 export default function Galeria({ onAbrir, onLivre }: Props) {
@@ -47,7 +50,10 @@ export default function Galeria({ onAbrir, onLivre }: Props) {
       {/* ---------- abertura: título, uma frase, duas ações e a mesa ---------- */}
       <section className="abertura" aria-labelledby="titulo-inicio">
         <div className="abertura__texto galeria__intro">
-          <h1 id="titulo-inicio">O Jantar dos Filósofos, passo a passo</h1>
+          <p className="rubrica">Dijkstra, 1965 · um clássico da concorrência</p>
+          <h1 id="titulo-inicio">
+            O Jantar dos Filósofos, <em>passo a passo</em>
+          </h1>
           <p className="abertura__lead">
             Veja como <strong>threads</strong> disputam <strong>recursos compartilhados</strong>, um passo de cada vez.
           </p>
@@ -109,8 +115,9 @@ export default function Galeria({ onAbrir, onLivre }: Props) {
       {/* ---------- simulações: um índice, na ordem sugerida ---------- */}
       <section className="inicio__secao" id="simulacoes" aria-labelledby="t-simulacoes">
         <div className="inicio__cabecalho">
+          <p className="rubrica">O cardápio</p>
           <h2 id="t-simulacoes">Simulações</h2>
-          <p>Em ordem sugerida</p>
+          <p>Cinco pratos, em ordem sugerida</p>
         </div>
         <ol className="indice">
           {CENARIOS.map((c, k) => (
@@ -122,10 +129,13 @@ export default function Galeria({ onAbrir, onLivre }: Props) {
                 aria-label={`${k + 1}. ${c.titulo}. Conceito: ${CONCEITO[c.id]}. ${c.turnos.length} passos.`}
               >
                 <span className="indice__numero" aria-hidden="true">
-                  {k + 1}
+                  {ROMANOS[k] ?? k + 1}
                 </span>
-                <strong className="indice__titulo">{c.titulo}</strong>
-                <span className="indice__conceito">{CONCEITO[c.id]}</span>
+                <span className="indice__prato">
+                  <strong className="indice__titulo">{c.titulo}</strong>
+                  <span className="indice__conceito">{CONCEITO[c.id]}</span>
+                </span>
+                <span className="indice__pontilhado" aria-hidden="true" />
                 <span className="indice__passos">{c.turnos.length} passos</span>
                 <ArrowRight className="indice__seta" size={18} aria-hidden="true" />
               </button>
@@ -137,6 +147,7 @@ export default function Galeria({ onAbrir, onLivre }: Props) {
       {/* ---------- conceitos: só os termos; a definição abre no glossário ---------- */}
       <section className="inicio__secao inicio__secao--dupla" aria-labelledby="t-conceitos">
         <div className="inicio__cabecalho">
+          <p className="rubrica">Os ingredientes</p>
           <h2 id="t-conceitos">Conceitos</h2>
           <p>Toque para ver a definição</p>
         </div>

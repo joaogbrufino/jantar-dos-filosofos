@@ -22,15 +22,23 @@ interface Paleta {
 
 export const TEMAS: Record<Tema, Paleta> = {
   salao: {
-    nome: 'Salão clássico',
-    fundo: '#e3e9f0',
-    neblina: [20, 38],
-    placa: '#7f93ab',
-    piso: '#d9dee6',
-    madeira: '#9a6a43',
-    madeiraEscura: '#6b4528',
+    nome: 'Simpósio',
+    fundo: '#6e4f38', // o "limbo" fora do diorama: sépia escuro, coberto pela vinheta da interface
+    neblina: [24, 46],
+    placa: '#5c3220', // moldura de madeira escura
+    piso: '#e4d5bb',
+    madeira: '#8a5534',
+    madeiraEscura: '#5c3220',
   },
 };
+
+/* cores do simpósio, as mesmas da interface (tokens.css): vinho, terracota, bronze e oliva */
+const VINHO = '#6e1a2c';
+const TERRACOTA = '#a4573a';
+const BRONZE = '#c09a4e';
+const BRONZE_ESCURO = '#a87c3a';
+const OLIVA = '#6f8a3f';
+const OLIVA_CLARA = '#86a04e';
 
 /** Material de plástico acetinado usado em todas as peças. */
 export function Plastico({ cor, rugosidade = 0.36, ...resto }: { cor: string; rugosidade?: number } & Record<string, unknown>) {
@@ -166,29 +174,70 @@ function PisoXadrez({ lado, tamanho = 0.75, claro, escuro }: { lado: number; tam
   );
 }
 
-/** Tapete redondo bordô com friso dourado e medalhão. */
+/*
+ * Meandro grego em anel: a mesma tira da interface (16 × 12 unidades por módulo),
+ * dobrada em círculo e montada com barrinhas instanciadas.
+ */
+const MODULO_MEANDRO: [number, number, number, number][] = [
+  [0, 11.25, 16, 11.25],
+  [3, 11.25, 3, 0.75],
+  [3, 0.75, 13, 0.75],
+  [13, 0.75, 13, 8],
+  [13, 8, 7, 8],
+  [7, 8, 7, 4.5],
+  [7, 4.5, 10, 4.5],
+];
+const GEO_BARRA = new THREE.BoxGeometry(1, 1, 1);
+
+function MeandroCircular({ raio, y, cor, passo = 0.4 }: { raio: number; y: number; cor: string; passo?: number }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const n = Math.round((2 * Math.PI * raio) / passo);
+  const s = (2 * Math.PI * raio) / (16 * n); // escala: unidades do módulo → metros
+  const total = n * MODULO_MEANDRO.length;
+  useLayoutEffect(() => {
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const eixo = new THREE.Vector3(0, 1, 0);
+    const largura = 1.6 * s;
+    let k = 0;
+    for (let t = 0; t < n; t++)
+      for (const [x1, y1, x2, y2] of MODULO_MEANDRO) {
+        const horizontal = y1 === y2;
+        const theta = ((t * 16 + (x1 + x2) / 2) * s) / raio;
+        const r = raio + (6 - (y1 + y2) / 2) * s;
+        const comp = (horizontal ? Math.abs(x2 - x1) : Math.abs(y2 - y1)) * s + largura;
+        q.setFromAxisAngle(eixo, -theta - Math.PI / 2);
+        m.compose(
+          new THREE.Vector3(Math.cos(theta) * r, y, Math.sin(theta) * r),
+          q,
+          horizontal ? new THREE.Vector3(comp, 0.008, largura) : new THREE.Vector3(largura, 0.008, comp),
+        );
+        ref.current?.setMatrixAt(k++, m);
+      }
+    if (ref.current) ref.current.instanceMatrix.needsUpdate = true;
+  }, [n, s, raio, y]);
+  return (
+    <instancedMesh ref={ref} args={[GEO_BARRA, undefined, total]} receiveShadow>
+      <Plastico cor={cor} rugosidade={0.45} />
+    </instancedMesh>
+  );
+}
+
+/** Tapete redondo vinho com friso de bronze e meandro grego. */
 function Tapete() {
   return (
     <group>
       <mesh position={[0, 0.03, 0]} receiveShadow>
         <cylinderGeometry args={[4.6, 4.6, 0.03, 96]} />
-        <Plastico cor="#8a1f2d" rugosidade={0.85} />
+        <Plastico cor={VINHO} rugosidade={0.85} />
       </mesh>
       {[4.42, 3.9, 1.6].map((r, k) => (
         <mesh key={r} position={[0, 0.047, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <ringGeometry args={[r - (k === 0 ? 0.1 : 0.05), r, 96]} />
-          <Plastico cor="#d9b04a" rugosidade={0.5} />
+          <Plastico cor={BRONZE} rugosidade={0.5} />
         </mesh>
       ))}
-      {Array.from({ length: 24 }, (_, k) => {
-        const a = (k / 24) * Math.PI * 2;
-        return (
-          <mesh key={k} position={[Math.cos(a) * 4.16, 0.048, Math.sin(a) * 4.16]} rotation={[-Math.PI / 2, 0, a]} receiveShadow>
-            <circleGeometry args={[0.09, 4]} />
-            <Plastico cor="#e7c766" />
-          </mesh>
-        );
-      })}
+      <MeandroCircular raio={4.16} y={0.05} cor={BRONZE} />
     </group>
   );
 }
@@ -225,11 +274,11 @@ function Janela({ x }: { x: number }) {
       {/* cortinas */}
       {[-1, 1].map((s) => (
         <RoundedBox key={s} args={[0.28, 2.2, 0.1]} radius={0.04} smoothness={2} position={[s * 0.88, 1.5, 0.34]}>
-          <Plastico cor="#7a1d2b" rugosidade={0.7} />
+          <Plastico cor={VINHO} rugosidade={0.7} />
         </RoundedBox>
       ))}
       <RoundedBox args={[2.1, 0.14, 0.14]} radius={0.03} smoothness={2} position={[0, 2.72, 0.36]}>
-        <Plastico cor="#c99d3c" />
+        <Plastico cor={BRONZE_ESCURO} />
       </RoundedBox>
     </group>
   );
@@ -280,7 +329,7 @@ function Lareira({ animar }: { animar: boolean }) {
         <group key={x} position={[x, 1.47, 0.05]}>
           <mesh position={[0, 0.12, 0]}>
             <cylinderGeometry args={[0.04, 0.08, 0.24, 12]} />
-            <Plastico cor="#d4af37" rugosidade={0.25} />
+            <Plastico cor={BRONZE} rugosidade={0.25} />
           </mesh>
           <mesh position={[0, 0.32, 0]}>
             <cylinderGeometry args={[0.035, 0.035, 0.18, 10]} />
@@ -295,7 +344,7 @@ function Lareira({ animar }: { animar: boolean }) {
       {/* quadro: paisagem montada com placas */}
       <group position={[0, 2.25, -0.05]}>
         <RoundedBox args={[1.5, 0.95, 0.08]} radius={0.03} smoothness={2}>
-          <Plastico cor="#c99d3c" rugosidade={0.3} />
+          <Plastico cor={BRONZE_ESCURO} rugosidade={0.3} />
         </RoundedBox>
         <mesh position={[0, 0.12, 0.05]}>
           <planeGeometry args={[1.3, 0.5]} />
@@ -327,15 +376,15 @@ function ParedeFundo({ animar }: { animar: boolean }) {
         <Plastico cor="#efe5d3" />
       </RoundedBox>
       <RoundedBox args={[14.4, 0.95, 0.36]} radius={0.03} smoothness={2} position={[0, 0.48, 0.03]}>
-        <Plastico cor="#7b4a2b" />
+        <Plastico cor={TERRACOTA} />
       </RoundedBox>
       <RoundedBox args={[14.4, 0.08, 0.42]} radius={0.02} smoothness={2} position={[0, 0.98, 0.04]}>
-        <Plastico cor="#c99d3c" />
+        <Plastico cor={BRONZE_ESCURO} />
       </RoundedBox>
       <RoundedBox args={[14.4, 0.14, 0.44]} radius={0.03} smoothness={2} position={[0, 2.95, 0.04]}>
-        <Plastico cor="#f8f2e6" />
+        <Plastico cor={TERRACOTA} />
       </RoundedBox>
-      <Pinos posicoes={pinos} cor="#f8f2e6" />
+      <Pinos posicoes={pinos} cor={BRONZE} />
       <Janela x={-2.75} />
       <Janela x={2.75} />
       <Lareira animar={animar} />
@@ -345,7 +394,7 @@ function ParedeFundo({ animar }: { animar: boolean }) {
 
 function Estante({ posicao }: { posicao: [number, number, number] }) {
   const livros = useMemo(() => {
-    const cores = ['#8e1b2c', '#1f5f8b', '#2e7d4f', '#c99d3c', '#5b3a7a', '#a5532b', '#264653'];
+    const cores = [VINHO, TERRACOTA, BRONZE_ESCURO, OLIVA, '#5c3220', '#d9c3a0', '#8a3b2a'];
     const out: { x: number; y: number; h: number; w: number; cor: string }[] = [];
     [0.55, 1.15, 1.75].forEach((y, prat) => {
       let x = -0.8;
@@ -404,11 +453,11 @@ function Relogio({ posicao, animar }: { posicao: [number, number, number]; anima
       <group ref={pendulo} position={[0, 1.4, 0.15]}>
         <mesh position={[0, -0.38, 0]}>
           <boxGeometry args={[0.02, 0.76, 0.02]} />
-          <Plastico cor="#d4af37" rugosidade={0.25} />
+          <Plastico cor={BRONZE} rugosidade={0.25} />
         </mesh>
         <mesh position={[0, -0.78, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.08, 0.08, 0.03, 20]} />
-          <Plastico cor="#d4af37" rugosidade={0.25} />
+          <Plastico cor={BRONZE} rugosidade={0.25} />
         </mesh>
       </group>
       <RoundedBox args={[0.7, 0.75, 0.48]} radius={0.04} smoothness={2} position={[0, 2.05, 0]}>
@@ -485,7 +534,7 @@ function Globo({ posicao, animar }: { posicao: [number, number, number]; animar:
       <group ref={esfera} position={[0, 0.95, 0]} rotation={[0, 0, 0.4]}>
         <mesh>
           <sphereGeometry args={[0.3, 28, 20]} />
-          <Plastico cor="#3c7fc0" rugosidade={0.3} />
+          <Plastico cor="#4d7f96" rugosidade={0.3} />
         </mesh>
         {[
           [0.2, 0.1, 0.15],
@@ -494,12 +543,12 @@ function Globo({ posicao, animar }: { posicao: [number, number, number]; animar:
         ].map((p, k) => (
           <mesh key={k} position={p as [number, number, number]} scale={[1.2, 0.8, 0.5]}>
             <sphereGeometry args={[0.11, 12, 10]} />
-            <Plastico cor="#5aa046" />
+            <Plastico cor={OLIVA_CLARA} />
           </mesh>
         ))}
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.34, 0.018, 6, 32, Math.PI]} />
-          <Plastico cor="#d4af37" rugosidade={0.25} />
+          <Plastico cor={BRONZE} rugosidade={0.25} />
         </mesh>
       </group>
     </group>
@@ -536,17 +585,17 @@ function ColunaClassica({ posicao }: { posicao: [number, number, number] }) {
   );
 }
 
-/** Vaso com topiaria (bolas de folhagem). */
+/** Oliveira em vaso de terracota (copas em bolas de folhagem). */
 function Topiaria({ posicao }: { posicao: [number, number, number] }) {
   return (
     <group position={posicao}>
       <mesh position={[0, 0.28, 0]}>
         <cylinderGeometry args={[0.3, 0.22, 0.56, 20]} />
-        <Plastico cor="#f2ede4" />
+        <Plastico cor={TERRACOTA} rugosidade={0.6} />
       </mesh>
       <mesh position={[0, 0.58, 0]}>
         <torusGeometry args={[0.3, 0.035, 8, 24]} />
-        <Plastico cor="#c99d3c" />
+        <Plastico cor={BRONZE_ESCURO} />
       </mesh>
       <mesh position={[0, 0.85, 0]}>
         <cylinderGeometry args={[0.03, 0.03, 0.5, 8]} />
@@ -554,11 +603,11 @@ function Topiaria({ posicao }: { posicao: [number, number, number] }) {
       </mesh>
       <mesh position={[0, 1.2, 0]}>
         <sphereGeometry args={[0.36, 20, 16]} />
-        <Plastico cor="#3f8f4a" rugosidade={0.6} />
+        <Plastico cor={OLIVA} rugosidade={0.6} />
       </mesh>
       <mesh position={[0, 1.62, 0]}>
         <sphereGeometry args={[0.22, 18, 14]} />
-        <Plastico cor="#4fa65a" rugosidade={0.6} />
+        <Plastico cor={OLIVA_CLARA} rugosidade={0.6} />
       </mesh>
     </group>
   );
@@ -568,9 +617,9 @@ export function AmbienteSalao({ animar = true }: { animar?: boolean }) {
   const p = TEMAS.salao;
   return (
     <group>
-      <Iluminacao quente={false} />
+      <Iluminacao quente />
       <PlacaBase p={p} soBorda={6.8} />
-      <PisoXadrez lado={13.5} claro="#f4f0e8" escuro="#aab4c3" />
+      <PisoXadrez lado={13.5} claro="#efe2c8" escuro="#b8704a" />
       <Tapete />
       <ParedeFundo animar={animar} />
       <Estante posicao={[-5.15, 0, -6.45]} />
@@ -589,7 +638,7 @@ export function AmbienteSalao({ animar = true }: { animar?: boolean }) {
 
 /* ---------- mesa do salão ---------- */
 
-/** Mesa de mogno com toalha de renda, barrado dourado e candelabro com rosas. */
+/** Mesa de mogno com toalha de linho, barrado de bronze e candelabro com cachos de uva. */
 export function MesaSalao({ animar }: { animar: boolean }) {
   const bicos = useRef<THREE.InstancedMesh>(null);
   const chamas = useRef<THREE.Group>(null);
@@ -625,7 +674,7 @@ export function MesaSalao({ animar }: { animar: boolean }) {
       {[0.3, 0.55, 0.78].map((y, k) => (
         <mesh key={y} position={[0, y, 0]}>
           <cylinderGeometry args={[k === 1 ? 0.24 : 0.32, k === 1 ? 0.32 : 0.24, 0.26, 28]} />
-          <Plastico cor={k === 1 ? '#c99d3c' : '#5a2318'} />
+          <Plastico cor={k === 1 ? BRONZE_ESCURO : '#5a2318'} />
         </mesh>
       ))}
       {/* tampo de mogno */}
@@ -643,7 +692,7 @@ export function MesaSalao({ animar }: { animar: boolean }) {
       </mesh>
       <mesh position={[0, TOPO_MESA - 0.4, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[3.03, 0.03, 8, 120]} />
-        <Plastico cor="#d4af37" rugosidade={0.3} />
+        <Plastico cor={BRONZE} rugosidade={0.3} />
       </mesh>
       <instancedMesh ref={bicos} args={[undefined, undefined, N_BICOS]}>
         <sphereGeometry args={[0.07, 10, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
@@ -652,22 +701,22 @@ export function MesaSalao({ animar }: { animar: boolean }) {
       {/* faixa decorativa da toalha, perto da borda (longe dos garfos) */}
       <mesh position={[0, TOPO_MESA + 0.014, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[2.78, 2.84, 96]} />
-        <Plastico cor="#e3c770" rugosidade={0.4} />
+        <Plastico cor="#b8704a" rugosidade={0.4} />
       </mesh>
 
-      {/* centro: candelabro dourado com cinco velas e coroa de rosas */}
+      {/* centro: candelabro de bronze com cinco velas e coroa de uvas e folhas de oliveira */}
       <group position={[0, TOPO_MESA + 0.012, 0]}>
         <mesh position={[0, 0.03, 0]}>
           <cylinderGeometry args={[0.32, 0.38, 0.06, 32]} />
-          <Plastico cor="#d4af37" rugosidade={0.22} />
+          <Plastico cor={BRONZE} rugosidade={0.22} />
         </mesh>
         <mesh position={[0, 0.25, 0]}>
           <cylinderGeometry args={[0.05, 0.09, 0.42, 16]} />
-          <Plastico cor="#d4af37" rugosidade={0.22} />
+          <Plastico cor={BRONZE} rugosidade={0.22} />
         </mesh>
         <mesh position={[0, 0.46, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.3, 0.025, 8, 32]} />
-          <Plastico cor="#d4af37" rugosidade={0.22} />
+          <Plastico cor={BRONZE} rugosidade={0.22} />
         </mesh>
         <group ref={chamas}>
           {velas.map(([x, z], k) => (
@@ -690,11 +739,11 @@ export function MesaSalao({ animar }: { animar: boolean }) {
             <group key={k} position={[Math.cos(a) * 0.55, 0.06, Math.sin(a) * 0.55]}>
               <mesh>
                 <sphereGeometry args={[k % 2 ? 0.075 : 0.065, 12, 10]} />
-                <Plastico cor={k % 3 === 0 ? '#f2c4ce' : '#c8243c'} rugosidade={0.5} />
+                <Plastico cor={k % 3 === 0 ? '#8a4a6e' : '#4f1f3f'} rugosidade={0.35} />
               </mesh>
               <mesh position={[0.06, -0.03, 0]} rotation={[0, a, 0.4]} scale={[1, 0.3, 0.6]}>
                 <sphereGeometry args={[0.07, 10, 8]} />
-                <Plastico cor="#3f8f4a" />
+                <Plastico cor={OLIVA} />
               </mesh>
             </group>
           );

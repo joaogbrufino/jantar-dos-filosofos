@@ -1,49 +1,62 @@
-/* Tokens da Mesa dos Filósofos: o caderno de laboratório da UniRV.
- * Papel azulado quase branco, tinta azul-marinho, o azul institucional
- * #004F9D como único sinal e fios finos no lugar de sombras. */
+/* Tokens da Mesa dos Filósofos: o simpósio.
+ * Toalha de linho cru, tinta sépia, o vinho tinto como único sinal de ação,
+ * terracota de ânfora e bronze nos ornamentos, meandro grego como assinatura. */
 :root {
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
   --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
-  --text-display-s: 1.728rem; --text-display: 2.488rem; --text-section: 1.44rem; --text-title: 1.0625rem; --text-lead: 1.125rem;
+  --text-display-s: 2.1rem; --text-display: 2.986rem; --text-section: 1.6rem; --text-title: 1.25rem; --text-lead: 1.15rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
   --container: 1400px; --gutter: 32px; --gap-columns: 24px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
 
-  /* papel, tinta e fios: neutros no matiz do azul UniRV (255) */
-  --color-paper: oklch(97.4% 0.006 255);
-  --color-paper-2: oklch(95% 0.009 255);
-  --color-paper-3: oklch(92.2% 0.012 255);
-  --color-surface: oklch(99.3% 0.003 255);
-  --color-ink: oklch(22% 0.035 258);
-  --color-ink-2: oklch(33% 0.03 258);
-  --color-muted: oklch(44% 0.025 258);
-  --color-rule: oklch(86.5% 0.014 255);
-  --color-rule-strong: oklch(60% 0.02 255);
-  /* marca: azul institucional e verde do brasão */
-  --color-accent: oklch(43.2% 0.137 254);
-  --color-accent-strong: oklch(36% 0.12 254);
-  --color-accent-tint: oklch(94.5% 0.022 254);
-  --color-accent-ink: oklch(98.6% 0.006 254);
-  --color-focus: oklch(45% 0.19 258);
-  --color-brand-green: oklch(57.5% 0.165 150);
-  --color-error: oklch(46% 0.17 27);
-  --color-error-tint: oklch(95% 0.025 20);
-  --color-success: oklch(42% 0.1 155);
-  --color-success-tint: oklch(95% 0.03 160);
-  --color-warning: oklch(44% 0.09 70);
-  --color-warning-tint: oklch(96% 0.05 88);
-  --color-shadow: oklch(22% 0.035 258);
+  /* toalha de linho, porcelana e tinta sépia: neutros quentes (matiz 70) */
+  --color-paper: oklch(96.2% 0.016 78);
+  --color-paper-2: oklch(93.4% 0.022 76);
+  --color-paper-3: oklch(90.2% 0.029 74);
+  --color-surface: oklch(98.8% 0.008 85);
+  --color-ink: oklch(23% 0.03 35);
+  --color-ink-2: oklch(33% 0.032 38);
+  --color-muted: oklch(45% 0.032 48);
+  --color-rule: oklch(85.5% 0.03 72);
+  --color-rule-strong: oklch(60% 0.045 58);
+  /* o vinho do simpósio: o único sinal de ação */
+  --color-accent: oklch(40% 0.135 8);
+  --color-accent-strong: oklch(33% 0.115 6);
+  --color-accent-tint: oklch(94.2% 0.026 12);
+  --color-accent-ink: oklch(98.4% 0.012 80);
+  --color-focus: oklch(48% 0.17 30);
+  /* a ânfora, a oliveira e o bronze dos garfos: ornamento, nunca ação */
+  --color-terracota: oklch(57% 0.145 42);
+  --color-terracota-ink: oklch(49% 0.14 40);
+  --color-oliva: oklch(47% 0.085 118);
+  --color-oliva-tint: oklch(93.5% 0.035 115);
+  --color-bronze: oklch(66% 0.11 75);
+  --color-bronze-claro: oklch(85% 0.08 82);
+  --color-vinho-escuro: oklch(24% 0.06 12);
+  --color-brand-green: var(--color-oliva);
+  --color-error: oklch(47% 0.16 32);
+  --color-error-tint: oklch(95% 0.03 35);
+  --color-success: oklch(42% 0.1 140);
+  --color-success-tint: oklch(95% 0.035 130);
+  --color-warning: oklch(45% 0.095 70);
+  --color-warning-tint: oklch(95.5% 0.05 85);
+  --color-shadow: oklch(25% 0.04 35);
 
-  --font-display: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  /* Cormorant Garamond para títulos (o cardápio); Alegreya Sans para ler */
+  --font-display: 'Cormorant Garamond', 'Cormorant', Garamond, 'Times New Roman', serif;
+  --font-body: 'Alegreya Sans', 'Gill Sans', 'Segoe UI', system-ui, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
   --font-outlier: var(--font-mono);
   --display-weight: 700;
-  --radius-card: 6px; --radius-ctrl: 4px; --radius-pill: 999px; --rule-hair: 1px;
+  --radius-card: 8px; --radius-ctrl: 5px; --radius-pill: 999px; --rule-hair: 1px;
   --shadow-card: 0 0 0 1px color-mix(in oklab, var(--color-shadow) 6%, transparent);
-  --shadow-float: 0 1px 2px color-mix(in oklab, var(--color-shadow) 8%, transparent), 0 8px 24px color-mix(in oklab, var(--color-shadow) 10%, transparent);
-  --tracking-display: -0.015em;
+  --shadow-float: 0 1px 2px color-mix(in oklab, var(--color-shadow) 8%, transparent), 0 10px 28px color-mix(in oklab, var(--color-shadow) 12%, transparent);
+  --tracking-display: -0.005em;
+  --tracking-rubrica: 0.16em;
+
+  /* meandro grego: uma tira contínua, pintada pela cor de quem a usa (mask) */
+  --meandro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M0 11.25H16M3 11.25V.75H13V8H7V4.5H10' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");
 
   /* escala de estados: cada família em passos de luminosidade (OKLCH) */
   --ambar-30: oklch(32.0% 0.066 84);
@@ -62,19 +75,19 @@
   --azul-80: oklch(76.4% 0.048 255);
   --azul-88: oklch(90.8% 0.027 255);
   --azul-94: oklch(93.3% 0.027 255);
-  --cinza-10: oklch(14% 0.02 258);
-  --cinza-15: oklch(16.6% 0.020 255);
-  --cinza-22: oklch(23.0% 0.020 255);
-  --cinza-30: oklch(31.8% 0.020 255);
-  --cinza-40: oklch(39.1% 0.020 255);
-  --cinza-50: oklch(49.9% 0.020 255);
-  --cinza-60: oklch(59.1% 0.020 255);
-  --cinza-70: oklch(72.7% 0.020 255);
-  --cinza-80: oklch(79.6% 0.020 255);
-  --cinza-88: oklch(87.6% 0.017 255);
-  --cinza-94: oklch(93.5% 0.009 255);
-  --cinza-97: oklch(96.6% 0.007 255);
-  --cinza-99: oklch(99.3% 0.003 255);
+  --cinza-10: oklch(14% 0.024 60);
+  --cinza-15: oklch(16.6% 0.024 60);
+  --cinza-22: oklch(23.0% 0.024 60);
+  --cinza-30: oklch(31.8% 0.024 60);
+  --cinza-40: oklch(39.1% 0.024 60);
+  --cinza-50: oklch(49.9% 0.024 60);
+  --cinza-60: oklch(59.1% 0.024 60);
+  --cinza-70: oklch(72.7% 0.024 60);
+  --cinza-80: oklch(79.6% 0.024 60);
+  --cinza-88: oklch(87.6% 0.021 60);
+  --cinza-94: oklch(93.5% 0.013 60);
+  --cinza-97: oklch(96.6% 0.011 60);
+  --cinza-99: oklch(99.3% 0.007 60);
   --laranja-50: oklch(47.9% 0.112 60);
   --laranja-60: oklch(58.8% 0.147 53);
   --laranja-70: oklch(68.7% 0.159 58);
@@ -124,7 +137,7 @@
   --erro: var(--color-error);
   --erro-claro: var(--color-error-tint);
   --info: var(--color-accent);
-  --info-claro: var(--color-accent-tint);
+  --info-claro: oklch(94.5% 0.04 84); /* aviso informativo: bronze claro, o vinho fica para a ação */
   --codigo-bg: var(--color-paper-2);
   --codigo-tinta: var(--color-ink);
   --foco: var(--color-focus);

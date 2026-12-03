@@ -346,11 +346,6 @@ export const TOUR_LAB: PassoTour[] = [
     texto: 'O instrutor explica cada passo. Os momentos-chave ficam destacados, e no final aparece a conclusão.',
   },
   {
-    alvo: '.indicadores',
-    titulo: 'Indicadores',
-    texto: 'Refeições, passos sem refeição e tentativas falhas: ajudam a perceber deadlock, livelock e starvation.',
-  },
-  {
     alvo: '.painel-codigo',
     titulo: 'Código em execução',
     texto: 'Como um depurador: estado de cada thread, a linha que vai executar, valores ao lado da linha e as variáveis. Alterne entre Blocos e Java.',

@@ -5,7 +5,7 @@ import { falaDoPasso } from '../content/narracao';
 import type { EstadoMesa, Evento } from '../engine';
 
 /**
- * Imagem do narrador: o instrutor (public/narrador.webp), recortado em meio corpo e
+ * Imagem do narrador: a simposiarca, anfitriã do banquete (public/narrador.webp), recortado em meio corpo e
  * "saindo" do círculo. Se a imagem faltar, cai para o narrador simples em SVG.
  * Para trocar o personagem, substitua public/narrador.webp (corpo inteiro, fundo transparente).
  */
@@ -20,7 +20,7 @@ function Narrador({ falando }: { falando: boolean }) {
   return (
     <span className={`narrador narrador--${atual.modo} ${falando ? 'narrador--falando' : ''}`}>
       <span className="narrador__recorte">
-        <img src={atual.src} alt="Instrutor" onError={() => setK((v) => Math.min(v + 1, NARRADOR.length - 1))} />
+        <img src={atual.src} alt="Simposiarca, a anfitriã do banquete" onError={() => setK((v) => Math.min(v + 1, NARRADOR.length - 1))} />
       </span>
     </span>
   );

@@ -9,6 +9,29 @@ import Laboratorio, { type ModoLab } from './Laboratorio';
 import { ProvedorTemaCor } from './TemaCor';
 import Tour, { TOUR_INICIO, TOUR_LAB } from './Tour';
 
+/** Emblema da marca: a mesa vista de cima, cinco lugares (vinho) e cinco garfos (bronze) entre eles. */
+function Emblema() {
+  const lugares = [0, 1, 2, 3, 4].map((i) => {
+    const a = ((i * 72 - 90) * Math.PI) / 180;
+    return { x: 20 + 14 * Math.cos(a), y: 20 + 14 * Math.sin(a) };
+  });
+  const garfos = [0, 1, 2, 3, 4].map((i) => {
+    const a = ((i * 72 - 54) * Math.PI) / 180;
+    return { x1: 20 + 6.5 * Math.cos(a), y1: 20 + 6.5 * Math.sin(a), x2: 20 + 10.5 * Math.cos(a), y2: 20 + 10.5 * Math.sin(a) };
+  });
+  return (
+    <svg className="marca__emblema" viewBox="0 0 40 40" width={40} height={40} aria-hidden="true">
+      <circle className="marca__toalha" cx="20" cy="20" r="11.5" />
+      {garfos.map((g, i) => (
+        <line key={i} className="marca__garfo" {...g} />
+      ))}
+      {lugares.map((l, i) => (
+        <circle key={i} className="marca__lugar" cx={l.x} cy={l.y} r="3.6" />
+      ))}
+    </svg>
+  );
+}
+
 type Tela = { tipo: 'inicio' } | { tipo: 'lab'; modo: ModoLab; chave: number };
 
 function usePrefereMovimentoReduzido() {
@@ -61,15 +84,8 @@ function Aplicacao() {
         Pular para o conteúdo
       </a>
       <header className="topo">
-        <button type="button" className="marca" onClick={inicio} aria-label="Mesa dos Filósofos, UniRV: ir para o início">
-          <img
-            className="marca__logo"
-            src="/marca/unirv-horizontal-azul.webp"
-            alt=""
-            width={59}
-            height={30}
-          />
-          <span className="marca__divisor" aria-hidden="true" />
+        <button type="button" className="marca" onClick={inicio} aria-label="Mesa dos Filósofos: ir para o início">
+          <Emblema />
           <span className="marca__nome">
             Mesa dos Filósofos
             <small>Concorrência passo a passo</small>
@@ -116,22 +132,25 @@ function Aplicacao() {
         )}
       </main>
 
-      <footer className="rodape-inst">
-        <img
-          className="rodape-inst__logo logo--branca"
-          src="/marca/unirv-vertical-preto.webp"
-          alt="Universidade de Rio Verde (UniRV)"
-          width={91}
-          height={96}
-          loading="lazy"
-        />
-        <div>
-          <p>
-            <strong>Universidade de Rio Verde (UniRV)</strong>
-          </p>
-          <p>Projeto acadêmico da disciplina Desenvolvimento de Software para Concorrência.</p>
-        </div>
-      </footer>
+      {/* o rodapé institucional fica só na página inicial: no laboratório, a mesa ocupa a tela */}
+      {tela.tipo === 'inicio' && (
+        <footer className="rodape-inst">
+          <img
+            className="rodape-inst__logo logo--branca"
+            src="/marca/unirv-vertical-preto.webp"
+            alt="Universidade de Rio Verde (UniRV)"
+            width={91}
+            height={96}
+            loading="lazy"
+          />
+          <div>
+            <p>
+              <strong>Universidade de Rio Verde (UniRV)</strong>
+            </p>
+            <p>Projeto acadêmico da disciplina Desenvolvimento de Software para Concorrência.</p>
+          </div>
+        </footer>
+      )}
     </>
   );
 }

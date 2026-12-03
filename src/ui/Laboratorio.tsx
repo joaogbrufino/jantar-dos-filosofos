@@ -165,12 +165,6 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
   const dica = ultimoEvento ? dicaAtual(ultimoEvento, mesaExibida) : null;
   const aguardaInspecionado = mesaExibida.filosofos[rodada.inspecionado].aguardando;
 
-  const metricas = [
-    { valor: mesaExibida.refeicoesTotais, rotulo: 'refeições' },
-    { valor: mesaExibida.passosDesdeRefeicao, rotulo: 'passos sem refeição' },
-    { valor: mesaExibida.falhasDesdeRefeicao, rotulo: 'tentativas falhas' },
-  ];
-
   return (
     <div className="lab">
       {/* ---------- cabeçalho: onde estou, o que é, qual estratégia ---------- */}
@@ -395,17 +389,9 @@ export default function Laboratorio({ modo, webgl, reduzirMovimento, onInicio, o
           />
         </section>
 
-        {/* ---------- lateral fixa: narração, indicadores e código ---------- */}
+        {/* ---------- lateral fixa: narração e código ---------- */}
         <aside className="lab__lateral" aria-label="Narração e código">
           {cenario && <CartaoCenario cenario={cenario} mesa={mesaExibida} evento={ultimoEvento} />}
-          <dl className="indicadores" aria-label="Indicadores da rodada">
-            {metricas.map(({ valor, rotulo }) => (
-              <div key={rotulo}>
-                <dd>{valor}</dd>
-                <dt>{rotulo}</dt>
-              </div>
-            ))}
-          </dl>
           <PainelCodigo
             mesa={mesaExibida}
             inspecionado={rodada.inspecionado}

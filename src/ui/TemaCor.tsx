@@ -7,7 +7,7 @@ export type Preferencia = 'claro' | 'escuro' | 'sistema';
 
 /** A mesma chave é lida pelo script do index.html, antes da primeira pintura. */
 export const CHAVE_TEMA_COR = 'jdf.temaCor.v1';
-const COR_BARRA = { claro: '#ffffff', escuro: '#0f1d31' };
+const COR_BARRA = { claro: '#2e1418', escuro: '#2a1a14' };
 
 interface ContextoTema {
   preferencia: Preferencia;

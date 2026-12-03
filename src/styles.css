@@ -1,9 +1,7 @@
-/* Hallmark · shape: app screen · genre: editorial · theme: brand · redesign: full
- * paper: oklch(97.4% 0.006 255) · accent: oklch(43.2% 0.137 254) · display: Charter (system serif) · body: system-ui
- * nav: kept (top bar, three destinations) · signature: the round table, five philosophers between five forks · states: loading, empty, full
- * axes: light/roman-serif/cool · posture: restrained · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V3 · weakest: V, an app screen keeps its shell and its order; the home became an index of the five simulations under the table drawn from the page's own facts */
-/* Hallmark · waive 3 · .peca--marcada::before marks the block being executed · the debugger's current-line bar, read the way an IDE shows it */
+/* Mesa dos Filósofos · sistema "Simpósio"
+ * linho: oklch(96.2% 0.016 78) · vinho (ação): oklch(40% 0.135 8) · terracota e bronze (ornamento)
+ * títulos: Cormorant Garamond · texto: Alegreya Sans · assinatura: meandro grego e a mesa posta
+ * só tema claro · contraste: texto ≥ 4,5:1, controles ≥ 3:1 */
 @import url('./tokens.css');
 @import url('./base.css');
 
@@ -15,6 +13,8 @@ html {
 }
 body {
   line-height: 1.6;
+  /* as duas fontes trazem algarismos de texto (0 parece "o"): na interface, sempre alinhados */
+  font-variant-numeric: lining-nums;
 }
 svg {
   display: revert;
@@ -74,8 +74,28 @@ kbd {
 }
 
 /* =========================================================
-   Moldura: barra superior no papel, rodapé em tinta
+   Moldura: barra superior sobre o linho, com uma tira de meandro;
+   rodapé em vinho escuro, só na página inicial
    ========================================================= */
+.rubrica {
+  margin: 0 0 var(--space-xs);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-rubrica);
+  text-transform: uppercase;
+  color: var(--color-terracota-ink);
+}
+.meandro,
+.topo::after,
+.rodape-inst::before {
+  content: '';
+  display: block;
+  height: 10px;
+  background-color: var(--color-terracota);
+  -webkit-mask: var(--meandro) repeat-x left center / 14px 10px;
+  mask: var(--meandro) repeat-x left center / 14px 10px;
+}
 .topo {
   position: sticky;
   top: 0;
@@ -83,16 +103,20 @@ kbd {
   display: flex;
   align-items: center;
   gap: var(--space-lg);
-  min-height: 64px;
-  padding: var(--space-xs) max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-rule);
+  min-height: 68px;
+  padding: var(--space-xs) max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))) calc(var(--space-xs) + 10px);
+  background: var(--color-paper);
+}
+.topo::after {
+  position: absolute;
+  inset: auto 0 0;
+  opacity: 0.85;
 }
 .marca {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-xs) var(--space-2xs) 0;
   border: 0;
   border-radius: var(--radius-ctrl);
   background: none;
@@ -101,28 +125,41 @@ kbd {
   text-align: left;
   white-space: nowrap;
 }
-.marca__logo {
-  display: block;
-  height: 30px;
-  width: auto;
+.marca__emblema {
+  flex: none;
+  transition: transform var(--dur-long) var(--ease-out);
 }
-.marca__divisor {
-  width: 1px;
-  height: 28px;
-  background: var(--color-rule);
+.marca:hover .marca__emblema {
+  transform: rotate(-72deg);
+}
+.marca__toalha {
+  fill: var(--color-surface);
+  stroke: var(--color-terracota);
+  stroke-width: 1.5;
+}
+.marca__lugar {
+  fill: var(--color-accent);
+}
+.marca__garfo {
+  stroke: var(--color-bronze);
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 .marca__nome {
   display: grid;
   font-family: var(--font-display);
-  font-size: var(--text-lg);
+  font-size: 1.45rem;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1;
+  letter-spacing: -0.005em;
   white-space: nowrap;
 }
 .marca__nome small {
+  margin-top: 3px;
   font-family: var(--font-body);
   font-size: var(--text-xs);
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   color: var(--color-muted);
 }
 .topo__nav {
@@ -142,8 +179,8 @@ kbd {
   border-radius: var(--radius-ctrl);
   background: none;
   color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
@@ -151,8 +188,9 @@ kbd {
 .topo__link::after {
   content: '';
   position: absolute;
-  inset: auto var(--space-sm) 4px;
+  inset: auto var(--space-sm) 5px;
   height: 2px;
+  border-radius: 2px;
   background: var(--color-accent);
   transform: scaleX(0);
   transition: transform var(--dur-short) var(--ease-out);
@@ -166,6 +204,7 @@ kbd {
 }
 .topo__link--ativo {
   color: var(--color-accent);
+  font-weight: 700;
 }
 .topo__link--ativo::after {
   transform: scaleX(1);
@@ -181,28 +220,38 @@ main {
   padding: var(--space-lg) var(--gutter) var(--space-2xl);
 }
 .rodape-inst {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-lg);
   align-items: center;
-  padding: var(--space-xl) max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
-  background: var(--color-ink);
+  padding: calc(var(--space-xl) + 10px) max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))) var(--space-xl);
+  background: var(--color-vinho-escuro);
   color: var(--color-paper-3);
   font-size: var(--text-sm);
+}
+.rodape-inst::before {
+  position: absolute;
+  inset: 0 0 auto;
+  background-color: var(--color-bronze);
+  opacity: 0.9;
 }
 .rodape-inst p {
   margin: 0 0 var(--space-2xs);
 }
 .rodape-inst strong {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
   color: var(--color-surface);
 }
 .rodape-inst__logo {
   display: block;
-  height: 88px;
+  height: 80px;
   width: auto;
+  opacity: 0.92;
 }
 .logo--branca {
-  filter: brightness(0) invert(1); /* versão preta da marca vira clara sobre a tinta */
+  filter: brightness(0) invert(1); /* versão preta da marca vira clara sobre o vinho */
 }
 @media (max-width: 60rem) {
   .topo {
@@ -219,9 +268,15 @@ main {
   }
 }
 @media (max-width: 40rem) {
-  .marca__nome small,
-  .marca__divisor {
+  .marca__nome small {
     display: none;
+  }
+  .marca__emblema {
+    width: 34px;
+    height: 34px;
+  }
+  .marca__nome {
+    font-size: 1.3rem;
   }
   /* celular: os três destinos cabem sem rolagem; o rótulo basta, sem ícone */
   .topo__nav {
@@ -231,7 +286,7 @@ main {
   .topo__link {
     padding: 0 var(--space-xs);
   }
-  .topo__link svg {
+  .topo__nav .topo__link svg {
     display: none;
   }
   .topo__link::after {
@@ -246,7 +301,8 @@ main {
 }
 
 /* =========================================================
-   Início: abertura com a mesa, índice das simulações, conceitos
+   Início: abertura com a mesa posta, o cardápio das simulações
+   e os ingredientes (conceitos)
    ========================================================= */
 .abertura {
   display: grid;
@@ -256,15 +312,23 @@ main {
   padding: var(--space-xl) 0 var(--space-2xl);
 }
 .abertura h1 {
-  max-width: 16ch;
+  max-width: 14ch;
   margin-bottom: var(--space-md);
-  font-size: clamp(var(--text-display-s), 1.2rem + 2.6vw, var(--text-display));
-  line-height: 1.08;
+  font-size: clamp(2.4rem, 1.4rem + 3.4vw, 3.9rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+}
+.abertura h1 em {
+  font-style: italic;
+  font-weight: 600;
+  color: var(--color-accent);
 }
 .abertura__lead {
-  max-width: 44ch;
+  max-width: 40ch;
   margin-bottom: var(--space-lg);
-  font-size: var(--text-lead);
+  font-size: 1.2rem;
+  line-height: 1.5;
   color: var(--color-ink-2);
 }
 .abertura__lead strong {
@@ -294,10 +358,12 @@ main {
 }
 .abertura__passo-numero {
   font-family: var(--font-display);
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
+  font-style: italic;
   font-weight: 700;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--color-accent);
+  color: var(--color-terracota-ink);
 }
 .abertura__disciplina {
   display: flex;
@@ -308,11 +374,12 @@ main {
   color: var(--color-muted);
 }
 
-/* a mesa redonda: cinco lugares a cada 72°, um garfo entre cada par */
+/* a mesa posta, vista de cima: toalha de linho sobre o tampo vinho,
+   cinco lugares a cada 72° e um garfo de bronze entre cada par */
 .mesa-redonda {
   justify-self: center;
   width: 100%;
-  max-width: 440px;
+  max-width: 460px;
   margin: 0;
 }
 .mesa-redonda__tampo {
@@ -320,15 +387,28 @@ main {
   container-type: inline-size;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--color-surface) 0 47%, var(--color-paper-2) 47.5% 100%);
-  box-shadow: inset 0 0 0 1px var(--color-rule);
+  background:
+    radial-gradient(circle, transparent 0 62%, color-mix(in oklab, var(--color-accent) 92%, var(--color-ink)) 62.4% 66%, transparent 66.4%),
+    repeating-linear-gradient(0deg, color-mix(in oklab, var(--color-rule) 40%, transparent) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(90deg, color-mix(in oklab, var(--color-rule) 40%, transparent) 0 1px, transparent 1px 7px),
+    var(--color-paper-2);
+  box-shadow:
+    inset 0 0 0 6px var(--color-paper),
+    inset 0 0 0 7px var(--color-rule-strong),
+    0 18px 40px -18px color-mix(in oklab, var(--color-shadow) 35%, transparent);
 }
+/* a travessa no centro */
 .mesa-redonda__tampo::before {
   content: '';
   position: absolute;
-  inset: 26%;
+  inset: 31%;
   border-radius: 50%;
-  border: 1px dashed var(--color-rule-strong);
+  background: var(--color-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--color-rule-strong),
+    inset 0 0 0 7px var(--color-surface),
+    inset 0 0 0 8px var(--color-bronze-claro),
+    0 4px 12px -4px color-mix(in oklab, var(--color-shadow) 30%, transparent);
 }
 .mesa-redonda__centro {
   position: absolute;
@@ -336,12 +416,15 @@ main {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: var(--space-2xs);
-  color: var(--color-ink-2);
+  gap: var(--space-3xs);
+  color: var(--color-terracota-ink);
 }
 .mesa-redonda__centro small {
-  font-size: var(--text-sm);
-  color: var(--color-muted);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-style: italic;
+  font-weight: 600;
+  color: var(--color-ink-2);
 }
 .mesa-redonda__lugares,
 .mesa-redonda__garfos {
@@ -362,23 +445,32 @@ main {
   transform: translate(-50%, -50%) rotate(calc(var(--i) * 72deg)) translateY(-37cqi) rotate(calc(var(--i) * -72deg));
 }
 .mesa-redonda__garfos li {
-  transform: translate(-50%, -50%) rotate(calc(var(--i) * 72deg - 36deg)) translateY(-24cqi) rotate(calc(var(--i) * -72deg + 36deg));
-  padding: 0 var(--space-2xs);
-  border-radius: var(--radius-ctrl);
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-rule);
+  transform: translate(-50%, -50%) rotate(calc(var(--i) * 72deg - 36deg)) translateY(-26cqi) rotate(calc(var(--i) * -72deg + 36deg));
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-bronze-claro);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-bronze) 70%, var(--color-ink));
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: var(--color-ink-2);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+/* cada lugar é um prato: borda de porcelana com friso terracota */
+.mesa-redonda__avatar .avatar {
+  border-radius: 50%;
 }
 .mesa-redonda__avatar {
   display: block;
-  padding: var(--space-3xs);
+  padding: 4px;
   border-radius: 50%;
   background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-rule);
+  box-shadow: inset 0 0 0 1px var(--color-rule-strong), inset 0 0 0 3px var(--color-surface), inset 0 0 0 4px var(--color-terracota), 0 3px 8px -2px color-mix(in oklab, var(--color-shadow) 30%, transparent);
 }
 .mesa-redonda__nome {
+  padding: 0 var(--space-2xs);
+  border-radius: var(--radius-ctrl);
+  background: var(--color-paper);
+  font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 700;
   color: var(--color-ink);
@@ -389,46 +481,60 @@ main {
   justify-content: center;
   gap: var(--space-3xs) var(--space-lg);
   margin-top: var(--space-md);
-  font-size: var(--text-sm);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-style: italic;
+  font-weight: 600;
   color: var(--color-ink-2);
 }
 
 .inicio__secao {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
   gap: var(--gap-columns);
-  padding: var(--space-xl) 0;
-  border-top: 1px solid var(--color-rule);
+  padding: var(--space-2xl) 0 var(--space-xl);
+}
+/* cada seção abre com um fio duplo, como a borda de um cardápio */
+.inicio__secao::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  border-block: 1px solid var(--color-rule-strong);
+  opacity: 0.6;
 }
 .inicio__cabecalho h2 {
   margin-bottom: var(--space-2xs);
-  font-size: var(--text-section);
+  font-size: 2.1rem;
+  line-height: 1;
 }
-.inicio__cabecalho p {
+.inicio__cabecalho p:not(.rubrica) {
   margin: 0;
   font-size: var(--text-sm);
+  font-style: italic;
   color: var(--color-muted);
 }
 
-/* índice das simulações: uma linha por simulação, como um sumário */
+/* o cardápio: um prato por simulação, com pontilhado até o número de passos */
 .indice {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--color-rule);
 }
-.indice li {
-  border-bottom: 1px solid var(--color-rule);
+.indice li + li {
+  border-top: 1px solid var(--color-rule);
 }
 .indice__item {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) 11rem 6rem 1.5rem;
-  align-items: baseline;
+  grid-template-columns: 3.25rem auto minmax(1.5rem, 1fr) auto 1.5rem;
+  align-items: center;
   gap: var(--space-md);
   width: 100%;
-  min-height: 52px;
-  padding: var(--space-sm) var(--space-xs);
+  min-height: 72px;
+  padding: var(--space-sm) var(--space-sm);
   border: 0;
+  border-radius: var(--radius-ctrl);
   background: none;
   color: var(--color-ink);
   text-align: left;
@@ -443,25 +549,42 @@ main {
 }
 .indice__numero {
   font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: 1.7rem;
+  font-style: italic;
   font-weight: 700;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-accent);
+  text-align: center;
+  color: var(--color-terracota-ink);
+}
+.indice__prato {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
 }
 .indice__titulo {
   font-family: var(--font-display);
-  font-size: var(--text-lg);
-  line-height: 1.25;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
 }
-.indice__conceito,
-.indice__passos {
+.indice__conceito {
   font-size: var(--text-sm);
+  font-style: italic;
   color: var(--color-muted);
 }
+.indice__pontilhado {
+  align-self: center;
+  height: 0;
+  border-bottom: 2px dotted var(--color-rule-strong);
+  opacity: 0.7;
+}
 .indice__passos {
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
   text-align: right;
+  white-space: nowrap;
+  color: var(--color-ink-2);
 }
 .indice__seta {
   align-self: center;
@@ -472,8 +595,11 @@ main {
   color: var(--color-accent);
   transform: translateX(3px);
 }
+.indice__item:hover .indice__titulo {
+  color: var(--color-accent);
+}
 
-/* conceitos e referências */
+/* os ingredientes e as referências */
 .termos {
   display: flex;
   flex-wrap: wrap;
@@ -489,20 +615,21 @@ main {
   min-height: 44px;
   padding: 0 var(--space-md);
   border: 1px solid var(--color-rule-strong);
-  border-radius: var(--radius-ctrl);
+  border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--color-ink);
-  font-size: var(--text-sm);
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: 500;
   cursor: pointer;
-  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
 }
 .termos__botao svg {
-  color: var(--color-accent);
+  color: var(--color-oliva);
 }
 .termos__botao:hover {
   border-color: var(--color-accent);
   background: var(--color-accent-tint);
+  color: var(--color-accent-strong);
 }
 .termos__botao:active {
   background: var(--color-paper-3);
@@ -512,7 +639,7 @@ main {
   align-items: center;
   gap: var(--space-xs);
   min-height: 44px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-ink-2);
   cursor: pointer;
   list-style: none;
@@ -541,18 +668,43 @@ main {
   .abertura {
     padding-top: var(--space-md);
   }
-  .indice__item {
-    grid-template-columns: 2.5rem minmax(0, 1fr) 1.5rem;
-    row-gap: var(--space-2xs);
+  .inicio__secao {
+    padding-top: var(--space-xl);
   }
-  .indice__conceito,
+  .indice__item {
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto 1.25rem;
+    gap: var(--space-sm);
+    padding-inline: var(--space-2xs);
+  }
+  .indice__pontilhado {
+    display: none;
+  }
+  .indice__titulo {
+    font-size: 1.3rem;
+  }
+}
+@media (max-width: 40rem) {
+  /* celular: o número de passos desce para baixo do conceito e o título ganha a largura toda */
+  .indice__item {
+    grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem;
+    row-gap: 0;
+  }
+  .indice__numero {
+    grid-row: span 2;
+    align-self: start;
+    padding-top: 2px;
+  }
   .indice__passos {
     grid-column: 2;
+    grid-row: 2;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
     text-align: left;
+    color: var(--color-muted);
   }
   .indice__seta {
     grid-column: 3;
-    grid-row: 1;
+    grid-row: 1 / span 2;
   }
 }
 
@@ -791,7 +943,7 @@ main {
 }
 .aviso--info {
   background: var(--info-claro);
-  border-color: color-mix(in srgb, var(--info) 30%, transparent);
+  border-color: color-mix(in srgb, var(--color-bronze) 55%, transparent);
 }
 .aviso--alerta {
   background: var(--alerta-claro);
@@ -1479,13 +1631,17 @@ main {
    Mesa 3D — cartões de nome, balões, vinheta e legenda
    ========================================================= */
 .mesa3d--salao {
-  background: var(--cinza-94);
+  background: #6e4f38; /* o mesmo sépia do fundo da cena (ambiente.tsx), enquanto o canvas carrega */
 }
+/* vinheta: o diorama fica sob a luz das velas e o "limbo" ao redor some num sombreado sépia */
 .mesa3d__vinheta {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 60%, color-mix(in oklab, var(--cinza-22) 18%, transparent) 100%);
+  background:
+    radial-gradient(ellipse 58% 62% at 50% 54%, transparent 38%, color-mix(in oklab, var(--color-vinho-escuro) 38%, transparent) 70%, color-mix(in oklab, var(--color-vinho-escuro) 82%, transparent) 100%),
+    radial-gradient(ellipse 90% 60% at 50% 45%, color-mix(in oklab, oklch(85% 0.09 75) 10%, transparent), transparent 70%);
+  box-shadow: inset 0 0 60px 10px color-mix(in oklab, var(--color-vinho-escuro) 55%, transparent);
 }
 .cartao-nome {
   display: grid;
@@ -1507,7 +1663,7 @@ main {
 }
 .cartao-nome--foco {
   border-color: var(--acento);
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--azul-50) 24%, transparent), 0 4px 14px color-mix(in oklab, var(--cinza-22) 16%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--acento) 24%, transparent), 0 4px 14px color-mix(in oklab, var(--cinza-22) 16%, transparent);
 }
 .cartao-nome__linha {
   display: flex;
@@ -2364,10 +2520,12 @@ main {
 }
 .narracao__aba h2 {
   margin: 0;
-  padding: var(--space-sm) var(--space-3xs) var(--space-xs);
+  padding: var(--space-xs) var(--space-3xs) var(--space-2xs);
   border-bottom: 2px solid var(--acento);
-  font-size: 0.85rem;
+  font-size: 1.15rem;
   font-weight: 700;
+  font-style: italic;
+  line-height: 1.2;
 }
 .fala {
   display: flex;
@@ -2471,8 +2629,8 @@ main {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, var(--azul-60), var(--azul-40) 70%);
-  box-shadow: 0 6px 16px color-mix(in oklab, var(--azul-40) 30%, transparent), inset 0 0 0 3px color-mix(in oklab, var(--cinza-99) 55%, transparent);
+  background: radial-gradient(circle at 35% 30%, oklch(66% 0.14 48), var(--color-terracota) 55%, oklch(45% 0.13 38) 100%);
+  box-shadow: 0 6px 16px color-mix(in oklab, var(--color-terracota) 30%, transparent), inset 0 0 0 3px var(--cinza-15), inset 0 0 0 5px color-mix(in oklab, var(--color-bronze-claro) 70%, transparent);
 }
 /* recorte: base em semicírculo (acompanha o círculo), topo aberto para a cabeça sair */
 .narrador__recorte {
@@ -2486,8 +2644,8 @@ main {
 .narrador--recorte img {
   position: absolute;
   top: 0;
-  left: -24px;
-  width: 136px;
+  left: -9px; /* a simposiarca (busto 1122 × 1402): cabeça sai do círculo, jarra e mão na altura dele */
+  width: 102px;
   height: auto;
   transform-origin: 50% 100%;
   animation: narrador-respira 3.6s ease-in-out infinite;
@@ -2595,7 +2753,7 @@ main {
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--raio-ctrl);
   background: var(--cinza-22);
-  color: var(--azul-94);
+  color: var(--cinza-94);
   font-family: var(--fonte-mono, ui-monospace, 'Cascadia Code', Consolas, monospace);
 }
 .depurador__lampada {
@@ -2615,8 +2773,10 @@ main {
   align-items: center;
   gap: var(--space-xs);
   margin: 0;
-  font-size: 0.82rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
   font-weight: 700;
+  letter-spacing: 0;
   color: inherit;
 }
 .depurador__icone {
@@ -2742,13 +2902,14 @@ main {
 /* editor Java escuro, com calha de execução e valores ao lado da linha */
 .java--depurador {
   --codigo-bg: var(--cinza-22);
-  --codigo-tinta: var(--azul-88);
+  --codigo-tinta: var(--cinza-88);
   background: var(--cinza-22);
-  color: var(--azul-88);
-  border: 1px solid var(--azul-30);
+  color: var(--cinza-88);
+  border: 1px solid var(--cinza-40);
 }
 .java--depurador .java__linha--comentario {
-  color: var(--azul-60);
+  color: var(--cinza-70);
+  font-style: italic;
 }
 .java--depurador .java__linha--comentario:first-child {
   padding-left: 0;
@@ -2764,14 +2925,14 @@ main {
 .java--depurador .java__num {
   width: 22px;
   margin-right: var(--space-sm);
-  color: var(--azul-50);
+  color: var(--cinza-60);
 }
 .java--depurador .java__linha {
   position: relative;
   border-left-width: 3px;
 }
 .java__linha--marcada .java__num {
-  color: var(--azul-94);
+  color: var(--color-bronze-claro);
   font-weight: 700;
 }
 .java--depurador .java__linha--proxima {
@@ -2818,7 +2979,7 @@ main {
   padding: 0 var(--space-xs);
   border-radius: 3px;
   background: color-mix(in oklab, var(--cinza-99) 8%, transparent);
-  color: var(--azul-80);
+  color: var(--cinza-80);
   font-style: italic;
   font-size: 0.85em;
 }
@@ -3390,4 +3551,52 @@ main {
 }
 .lab__cabecalho h1 {
   font-size: var(--text-display-s);
+}
+
+/* =========================================================
+   Barra superior escura: o vinho mais escuro do sistema,
+   texto em linho e o bronze como sinal do destino ativo
+   ========================================================= */
+.topo {
+  background: var(--color-vinho-escuro);
+  color: var(--color-paper);
+}
+.topo::after {
+  background-color: var(--color-bronze);
+  opacity: 0.9;
+}
+.marca {
+  color: var(--color-surface);
+}
+.marca__nome small {
+  color: color-mix(in oklab, var(--color-paper) 72%, transparent);
+}
+.marca__toalha {
+  fill: var(--color-paper);
+  stroke: var(--color-bronze);
+}
+.marca__lugar {
+  fill: var(--color-terracota);
+}
+.topo__link {
+  color: color-mix(in oklab, var(--color-paper) 86%, transparent);
+}
+.topo__link:hover {
+  background: color-mix(in oklab, var(--color-paper) 10%, transparent);
+  color: var(--color-surface);
+}
+.topo__link:active {
+  background: color-mix(in oklab, var(--color-paper) 16%, transparent);
+}
+.topo__link--ativo {
+  color: var(--color-bronze-claro);
+}
+.topo__link::after {
+  background: var(--color-bronze-claro);
+}
+.topo .tour-botao {
+  border-color: color-mix(in oklab, var(--color-paper) 35%, transparent);
+}
+.topo :focus-visible {
+  outline-color: var(--color-bronze-claro);
 }
